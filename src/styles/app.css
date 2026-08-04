@@ -947,6 +947,106 @@ body.sound-on .hud-sound-group .hud-volume {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  /* the shell is interactive, so it scrolls rather than growing forever */
+  max-height: min(62vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-hi) transparent;
+  cursor: text;
+}
+.terminal-body > * {
+  flex-shrink: 0;
+}
+.terminal-body::-webkit-scrollbar {
+  width: 8px;
+}
+.terminal-body::-webkit-scrollbar-thumb {
+  background: var(--line-hi);
+  border-radius: 4px;
+}
+
+/* ── interactive prompt ── */
+.t-inputline {
+  display: flex;
+  align-items: baseline;
+  gap: 1ch;
+  margin-top: 10px;
+}
+.t-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+  font: inherit;
+  font-family: var(--font-mono);
+  color: var(--ink-hi);
+  caret-color: var(--signal);
+}
+.t-input::placeholder {
+  color: var(--faint);
+}
+.t-input:focus-visible {
+  outline: none;
+}
+/* the prompt row lights up when it holds focus */
+.t-inputline:focus-within .t-prompt {
+  color: var(--signal);
+}
+
+/* These are modifiers on .t-out / .t-line, which are defined further down
+   the file. Matching both classes keeps them winning regardless of order. */
+.t-line.t-echo {
+  margin-top: 12px;
+}
+.t-out.t-err {
+  color: var(--err);
+}
+.t-out.t-hint {
+  color: var(--faint);
+}
+/* a warm nudge rather than a system note — this is the breadcrumb */
+.t-out.t-invite {
+  color: var(--amber);
+}
+.t-out.t-key-line {
+  color: var(--amber);
+  letter-spacing: var(--track-label);
+  margin-top: 4px;
+}
+.t-help-row,
+.t-proj-row {
+  display: flex;
+  gap: 1.5ch;
+  align-items: baseline;
+}
+.t-cmd-name {
+  color: var(--signal);
+  min-width: 11ch;
+  flex-shrink: 0;
+}
+.t-cmd-blurb,
+.t-idx {
+  color: var(--dim);
+}
+.t-idx {
+  min-width: 3ch;
+  flex-shrink: 0;
+  color: var(--faint);
+}
+.t-proj {
+  font: inherit;
+  font-family: var(--font-mono);
+  color: var(--ink);
+  text-align: left;
+  border-bottom: 1px solid transparent;
+  transition: color var(--t-fast), border-color var(--t-fast);
+}
+.t-proj:hover {
+  color: var(--signal);
+  border-color: var(--signal);
 }
 .t-hidden {
   display: none;
@@ -1968,6 +2068,16 @@ body.sound-on .hud-sound-group .hud-volume {
   }
   .corpus-btn {
     min-height: 52px;
+  }
+  /* the prompt row is the tap target, not the bare input */
+  .t-inputline {
+    min-height: 44px;
+    align-items: center;
+  }
+  .t-proj {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
   }
   .mobile-menu-link {
     min-height: 56px;

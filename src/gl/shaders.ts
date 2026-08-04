@@ -180,14 +180,18 @@ export const FORMATIONS = /* glsl */ `
     return vec3(r * sin(ph) * cos(th), r * sin(ph) * sin(th) * 0.82, r * cos(ph)) * calm;
   }
 
+  // Single assignment + single return: the multi-return version is valid
+  // GLSL, but ANGLE's HLSL translation flags it as a possibly-uninitialised
+  // result and logs a compiler warning on D3D backends.
   vec3 formation(int idx, vec4 s, float t) {
-    if (idx <= 0) return formIngest(s, t);
-    if (idx == 1) return formParse(s, t);
-    if (idx == 2) return formRetrieve(s, t);
-    if (idx == 3) return formTrace(s, t);
-    if (idx == 4) return formWeights(s, t);
-    if (idx == 5) return formMetrics(s, t);
-    if (idx == 6) return formEval(s, t);
-    return formOutput(s, t);
+    vec3 r = formOutput(s, t);
+    if (idx <= 0) r = formIngest(s, t);
+    else if (idx == 1) r = formParse(s, t);
+    else if (idx == 2) r = formRetrieve(s, t);
+    else if (idx == 3) r = formTrace(s, t);
+    else if (idx == 4) r = formWeights(s, t);
+    else if (idx == 5) r = formMetrics(s, t);
+    else if (idx == 6) r = formEval(s, t);
+    return r;
   }
 `

@@ -10,6 +10,7 @@ import { content } from "./content"
 import { buildSections } from "./ui/sections"
 import { buildHud } from "./ui/hud"
 import { initDetail } from "./ui/detail"
+import { initTerminal } from "./ui/terminal"
 import { runBoot } from "./ui/boot"
 import { initReveals, rotateTaglines, typeIn, reducedMotion } from "./ui/fx"
 import {
@@ -133,6 +134,8 @@ if (terminal) {
           } else {
             await new Promise((r) => setTimeout(r, 70))
           }
+          // the body scrolls now that it is interactive — keep pace with it
+          body.scrollTop = body.scrollHeight
         }
       },
       { threshold: 0.35 },
@@ -144,6 +147,7 @@ if (terminal) {
       if (cmd) cmd.textContent = cmd.dataset.type ?? ""
     })
   }
+  initTerminal()
 }
 
 // ── WEIGHTS: category filtering ────────────────────────────────

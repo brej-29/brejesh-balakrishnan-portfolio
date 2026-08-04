@@ -85,7 +85,21 @@ function identity(): string {
           <div class="t-out"><span class="t-key">LINKS</span> ${content.socialLinks
             .map((s) => `<a class="t-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`)
             .join(" <span class='t-sep'>·</span> ")}</div>
-          <div class="t-line"><span class="t-prompt">$</span> <span class="caret" aria-hidden="true"></span></div>
+          <div id="terminal-out"></div>
+          <form class="t-inputline" id="terminal-form" autocomplete="off">
+            <label class="sr-only" for="terminal-input">Terminal command</label>
+            <span class="t-prompt" aria-hidden="true">$</span>
+            <input
+              class="t-input"
+              id="terminal-input"
+              type="text"
+              name="command"
+              spellcheck="false"
+              autocapitalize="off"
+              autocorrect="off"
+              placeholder="type help"
+            />
+          </form>
         </div>
       </div>
       <aside class="identity-side">
