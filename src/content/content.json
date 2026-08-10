@@ -418,6 +418,42 @@
       "name": "pytest",
       "category": "Tools",
       "order": 64
+    },
+    {
+      "name": "LLM Fine-Tuning (QLoRA / LoRA)",
+      "category": "GenAI/NLP",
+      "icon": "",
+      "order": 65
+    },
+    {
+      "name": "PEFT",
+      "category": "GenAI/NLP",
+      "icon": "",
+      "order": 66
+    },
+    {
+      "name": "Text-to-SQL",
+      "category": "GenAI/NLP",
+      "icon": "",
+      "order": 67
+    },
+    {
+      "name": "PostgreSQL",
+      "category": "Data",
+      "icon": "",
+      "order": 68
+    },
+    {
+      "name": "Grafana",
+      "category": "DevOps",
+      "icon": "",
+      "order": 69
+    },
+    {
+      "name": "YOLOv8 (Object Detection)",
+      "category": "Deep Learning",
+      "icon": "",
+      "order": 70
     }
   ],
   "techStack": [
@@ -435,9 +471,48 @@
     "FastAPI",
     "Pinecone",
     "SHAP",
-    "Streamlit"
+    "Streamlit",
+    "QLoRA"
   ],
   "featuredProjects": [
+    {
+      "title": "Analytics Copilot — Text-to-SQL Fine-Tuning",
+      "summary": "QLoRA fine-tune of Mistral-7B for schema-grounded SQL generation — 4-bit NF4 with LoRA r=16, a from-scratch eval harness (exact match, literal-masked match, sqlglot parse validity, AST schema adherence) across two benchmarks, and dual-provider inference failover.",
+      "tags": [
+        "GenAI",
+        "LLM Fine-Tuning",
+        "Text-to-SQL",
+        "QLoRA"
+      ],
+      "stack": [
+        "Mistral-7B",
+        "QLoRA",
+        "PEFT",
+        "sqlglot"
+      ],
+      "githubUrl": "https://github.com/brej-29/analytics-copilot-text2sql",
+      "liveUrl": "https://analytics-copilot-text2sql.streamlit.app/",
+      "order": 1
+    },
+    {
+      "title": "SafetyOps Copilot — Event-Driven Safety Monitoring",
+      "summary": "Event-driven incident platform over Redis Streams: DistilBERT severity scoring trained on 273k real MSHA narratives (0.78 macro-F1 vs 0.34 baseline), YOLOv8 PPE compliance, and a LangGraph triage copilot — with dead-letter queues, idempotent replay, and full graceful ML degradation.",
+      "tags": [
+        "MLOps",
+        "Event-Driven",
+        "Computer Vision",
+        "LangGraph"
+      ],
+      "stack": [
+        "FastAPI",
+        "Redis Streams",
+        "PostgreSQL",
+        "YOLOv8"
+      ],
+      "githubUrl": "https://github.com/brej-29/safetyops-copilot",
+      "liveUrl": "https://safetyops-copilot.streamlit.app/",
+      "order": 2
+    },
     {
       "title": "RAG Agent Workbench",
       "summary": "Production agentic RAG backend — 8-node LangGraph pipeline with corrective retrieval (CRAG), deterministic retrieval evaluation (recall@k, MRR, nDCG), faithfulness verification, and SSE streaming. 343 tests, deployed on Hugging Face Spaces.",
@@ -455,7 +530,7 @@
       ],
       "githubUrl": "https://github.com/brej-29/rag-agent-workbench",
       "liveUrl": "https://rag-agent-workbench.streamlit.app/",
-      "order": 1
+      "order": 3
     },
     {
       "title": "Customer Churn Prediction — MLOps + GenAI",
@@ -474,7 +549,7 @@
       ],
       "githubUrl": "https://github.com/brej-29/customer-churn-mlops",
       "liveUrl": "https://huggingface.co/spaces/BrejBala/churn-ui",
-      "order": 2
+      "order": 4
     },
     {
       "title": "Inventory Bin Classification — CV on SageMaker",
@@ -491,7 +566,7 @@
         "Lambda"
       ],
       "githubUrl": "https://github.com/brej-29/inventory-bin-count-classifier-aws-sagemaker",
-      "order": 3
+      "order": 5
     },
     {
       "title": "Disaster Tweets — NLP Architecture Benchmarks",
@@ -507,10 +582,88 @@
         "scikit-learn"
       ],
       "githubUrl": "https://github.com/brej-29/disaster-tweets-nlp-model-benchmarks",
-      "order": 4
+      "order": 6
     }
   ],
   "projects": [
+    {
+      "id": "proj-analytics-copilot",
+      "title": "Analytics Copilot — Text-to-SQL Fine-Tuning",
+      "oneLine": "QLoRA fine-tune of Mistral-7B that turns plain-English questions into schema-grounded SQL, served with dual-provider failover.",
+      "description": "A full fine-tuning pipeline rather than a wrapper around a hosted LLM: dataset curation from b-mc2/sql-create-context into Alpaca-style JSONL on a deterministic seeded 92/8 split, QLoRA training of Mistral-7B-Instruct-v0.1 (4-bit NF4, LoRA r=16 across all seven attention and MLP projections), a from-scratch evaluation harness, and Hub publishing with an auto-generated model card carrying live metrics. Evaluation goes past string similarity: exact match, literal-masked structural match, sqlglot parse validity, and an AST-based schema-adherence check that walks the parsed CREATE TABLE tree to catch hallucinated tables and columns. Serving is deliberately decoupled — a stateless Streamlit front end with zero GPU or ML runtime dependencies calls a Hugging Face Inference Endpoint with adapter routing, falling back to OpenAI when the endpoint is paused.",
+      "tags": [
+        "GenAI",
+        "LLM Fine-Tuning",
+        "Text-to-SQL",
+        "QLoRA",
+        "Evaluation"
+      ],
+      "stack": [
+        "Python",
+        "Mistral-7B",
+        "QLoRA",
+        "PEFT",
+        "TRL",
+        "Unsloth",
+        "bitsandbytes",
+        "sqlglot",
+        "Hugging Face",
+        "Streamlit",
+        "GitHub Actions"
+      ],
+      "links": {
+        "github": "https://github.com/brej-29/analytics-copilot-text2sql",
+        "demo": "https://analytics-copilot-text2sql.streamlit.app/"
+      },
+      "highlights": [
+        "QLoRA fine-tune of Mistral-7B — 4-bit NF4 base, LoRA r=16 over all 7 attention/MLP projections, well under 1% trainable parameters",
+        "Four custom metrics across two benchmarks: 35.0% exact match, 100% parse validity, 97.5% schema adherence in-domain (80 examples); Spider zero-shot 0% EM, 100% parse, 76% adherence (50 examples) — a quantified generalization gap, reported honestly",
+        "AST-based schema-adherence checker built on sqlglot catches hallucinated tables and columns that string-similarity metrics miss",
+        "Multi-tier inference failover — HF dedicated endpoint with adapter routing, then OpenAI — plus a proactive wake-up ping kept deliberately separate so warming can never trigger the fallback path",
+        "Root-caused a 271-violation CI lint regression to upstream linter drift and fixed it with a 9-line config pin instead of a repo-wide reformat; ~6,419 LOC, 36 tests across 14 files"
+      ],
+      "date": "2026-07",
+      "order": 1
+    },
+    {
+      "id": "proj-safetyops-copilot",
+      "title": "SafetyOps Copilot — Event-Driven Safety Monitoring",
+      "oneLine": "Event-driven incident platform: DistilBERT severity scoring, YOLOv8 PPE compliance, and a LangGraph triage copilot over Redis Streams.",
+      "description": "Three independently deployable processes — a FastAPI service, a background worker, and a Streamlit UI — connected by a Redis Streams message bus over a shared Postgres store. Incident text and site photos are ingested, scored by fine-tuned models, and summarised by a LangGraph copilot that pulls 7-day context and 24-hour rollups, computes a composite risk score, looks up a category runbook, and drafts a triage brief. The severity classifier is trained on 273k real MSHA accident narratives with labels derived from regulatory outcome codes, not synthetic data. Both models sit behind lazy imports with rule-based fallbacks, so the entire pipeline — API, worker, tests, CI — runs with zero ML dependencies installed.",
+      "tags": [
+        "MLOps",
+        "Event-Driven",
+        "Computer Vision",
+        "NLP",
+        "LangGraph"
+      ],
+      "stack": [
+        "Python",
+        "FastAPI",
+        "LangGraph",
+        "Redis Streams",
+        "PostgreSQL",
+        "DistilBERT",
+        "YOLOv8",
+        "Docker",
+        "Prometheus",
+        "Grafana",
+        "Streamlit"
+      ],
+      "links": {
+        "github": "https://github.com/brej-29/safetyops-copilot",
+        "demo": "https://safetyops-copilot.streamlit.app/"
+      },
+      "highlights": [
+        "DistilBERT severity model on 273k real MSHA narratives — 0.78 macro-F1 vs a 0.34 rule-based baseline (95% relative gain) and 5.5x high-severity recall (0.88 vs 0.16), benchmarked on the same held-out set",
+        "Event-driven pipeline with Redis Streams consumer groups: 3x exponential-backoff retry, dead-letter queue with replay, and idempotent processing keyed on the stream message ID for safe worker restarts",
+        "LangGraph StateGraph (5 typed nodes) drives triage deterministically and stays fully testable without an LLM; the model is a pure optional enhancement layer behind a cross-provider OpenAI-compatible client",
+        "YOLOv8n PPE detection (mAP@0.5 = 0.81) with a wrapper normalising three different label schemes into one compliance score",
+        "Graceful ML degradation across both model types — 36 tests over 13 modules all pass in CI with no ML packages installed; Prometheus + Grafana with an 8-panel provisioned dashboard"
+      ],
+      "date": "2026-07",
+      "order": 2
+    },
     {
       "id": "proj-rag-workbench",
       "title": "RAG Agent Workbench",
@@ -549,7 +702,7 @@
         "deployed on Docker / Hugging Face Spaces + Streamlit Cloud"
       ],
       "date": "2026-05",
-      "order": 1
+      "order": 3
     },
     {
       "id": "proj-dogbreed-classification",
@@ -574,7 +727,7 @@
         "Production-ready preprocessing pipeline"
       ],
       "date": "2025-11",
-      "order": 2
+      "order": 4
     },
     {
       "id": "proj-heart-disease",
@@ -600,7 +753,7 @@
         "Medical data preprocessing"
       ],
       "date": "2025-10",
-      "order": 3
+      "order": 5
     },
     {
       "id": "proj-bulldozer-price",
@@ -627,7 +780,7 @@
         "Real-world dataset handling"
       ],
       "date": "2025-09",
-      "order": 4
+      "order": 6
     },
     {
       "id": "proj-otaku-oracle",
@@ -651,7 +804,7 @@
         "Cold-start problem handling"
       ],
       "date": "2025-08",
-      "order": 5
+      "order": 7
     },
     {
       "id": "proj-meal-planner",
@@ -675,7 +828,7 @@
         "Production Streamlit deployment"
       ],
       "date": "2025-07",
-      "order": 6
+      "order": 8
     },
     {
       "id": "proj-workout-planner",
@@ -699,7 +852,7 @@
         "Equipment constraint handling"
       ],
       "date": "2025-06",
-      "order": 7
+      "order": 9
     },
     {
       "id": "proj-aurora-chat",
@@ -725,7 +878,7 @@
         "Real-time streaming responses"
       ],
       "date": "2025-05",
-      "order": 8
+      "order": 10
     },
     {
       "id": "proj-hr-analytics",
@@ -750,7 +903,7 @@
         "Drill-down analytics"
       ],
       "date": "2025-04",
-      "order": 9
+      "order": 11
     },
     {
       "id": "proj-essay-writer",
@@ -775,7 +928,7 @@
         "Iterative refinement capability"
       ],
       "date": "2025-03",
-      "order": 10
+      "order": 12
     },
     {
       "id": "proj-disaster-nlp",
@@ -803,7 +956,7 @@
         "Clear evidence that pre-trained encoders beat from-scratch models on small text datasets"
       ],
       "date": "2025-02",
-      "order": 11
+      "order": 13
     },
     {
       "id": "proj-inventory-classifier",
@@ -834,7 +987,7 @@
         "Full resource cleanup — no orphaned endpoints or storage"
       ],
       "date": "2025-01",
-      "order": 12
+      "order": 14
     },
     {
       "id": "proj-aws-ml-nanodegree",
@@ -860,7 +1013,7 @@
         "Automated pipelines"
       ],
       "date": "2024-12",
-      "order": 13
+      "order": 15
     },
     {
       "id": "proj-customer-churn",
@@ -906,7 +1059,7 @@
         "deployed live to Hugging Face Spaces (FastAPI + Streamlit), ~399 tests"
       ],
       "date": "2024-11",
-      "order": 14
+      "order": 16
     },
     {
       "id": "proj-stock-terminal",
@@ -932,7 +1085,7 @@
         "Technical indicators dashboard"
       ],
       "date": "2025-12",
-      "order": 15
+      "order": 17
     },
     {
       "id": "proj-data-insights-portal",
@@ -959,7 +1112,7 @@
         "Role-based workflows"
       ],
       "date": "2025-11",
-      "order": 16
+      "order": 18
     }
   ],
   "experience": [
@@ -1226,6 +1379,18 @@
       "value": "recall@k · MRR · nDCG",
       "description": "Deterministic harness over a hand-labeled golden set — decisions on data, not vibes",
       "order": 9
+    },
+    {
+      "label": "Severity Model Lift",
+      "value": "0.34 → 0.78",
+      "description": "Macro-F1 over the rule-based baseline on 273k MSHA narratives; 5.5x high-severity recall",
+      "order": 10
+    },
+    {
+      "label": "Text-to-SQL Schema Adherence",
+      "value": "97.5%",
+      "description": "In-domain, with 100% parse validity — AST-checked against the supplied schema",
+      "order": 11
     }
   ],
   "navItems": [
