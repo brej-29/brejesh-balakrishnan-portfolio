@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-13T20:01:07.368Z",
+  "title": "Design System: The Unfinished Machines",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "tonalRamp": [
+          "oklch(15.00% 0.01403 88.69)",
+          "oklch(26.43% 0.01403 88.69)",
+          "oklch(37.86% 0.01403 88.69)",
+          "oklch(49.29% 0.01403 88.69)",
+          "oklch(60.71% 0.01403 88.69)",
+          "oklch(72.14% 0.01403 88.69)",
+          "oklch(83.57% 0.01403 88.69)",
+          "oklch(95.00% 0.01403 88.69)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.02663 173.11)",
+          "oklch(26.43% 0.02663 173.11)",
+          "oklch(37.86% 0.02663 173.11)",
+          "oklch(49.29% 0.02663 173.11)",
+          "oklch(60.71% 0.02663 173.11)",
+          "oklch(72.14% 0.02663 173.11)",
+          "oklch(83.57% 0.02663 173.11)",
+          "oklch(95.00% 0.02663 173.11)"
+        ]
+      },
+      "red": {
+        "role": "primary",
+        "displayName": "Red",
+        "tonalRamp": [
+          "oklch(15.00% 0.16732 32.54)",
+          "oklch(26.43% 0.16732 32.54)",
+          "oklch(37.86% 0.16732 32.54)",
+          "oklch(49.29% 0.16732 32.54)",
+          "oklch(60.71% 0.16732 32.54)",
+          "oklch(72.14% 0.16732 32.54)",
+          "oklch(83.57% 0.16732 32.54)",
+          "oklch(95.00% 0.16732 32.54)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "tonalRamp": [
+          "oklch(15.00% 0.01696 118.21)",
+          "oklch(26.43% 0.01696 118.21)",
+          "oklch(37.86% 0.01696 118.21)",
+          "oklch(49.29% 0.01696 118.21)",
+          "oklch(60.71% 0.01696 118.21)",
+          "oklch(72.14% 0.01696 118.21)",
+          "oklch(83.57% 0.01696 118.21)",
+          "oklch(95.00% 0.01696 118.21)"
+        ]
+      },
+      "catalog-paper": {
+        "role": "neutral",
+        "displayName": "Catalog Paper",
+        "tonalRamp": [
+          "oklch(15.00% 0.01271 86.83)",
+          "oklch(26.43% 0.01271 86.83)",
+          "oklch(37.86% 0.01271 86.83)",
+          "oklch(49.29% 0.01271 86.83)",
+          "oklch(60.71% 0.01271 86.83)",
+          "oklch(72.14% 0.01271 86.83)",
+          "oklch(83.57% 0.01271 86.83)",
+          "oklch(95.00% 0.01271 86.83)"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.03045 138.33)",
+          "oklch(26.43% 0.03045 138.33)",
+          "oklch(37.86% 0.03045 138.33)",
+          "oklch(49.29% 0.03045 138.33)",
+          "oklch(60.71% 0.03045 138.33)",
+          "oklch(72.14% 0.03045 138.33)",
+          "oklch(83.57% 0.03045 138.33)",
+          "oklch(95.00% 0.03045 138.33)"
+        ]
+      },
+      "machine-cream": {
+        "role": "neutral",
+        "displayName": "Machine Cream",
+        "tonalRamp": [
+          "oklch(15.00% 0.02684 87.86)",
+          "oklch(26.43% 0.02684 87.86)",
+          "oklch(37.86% 0.02684 87.86)",
+          "oklch(49.29% 0.02684 87.86)",
+          "oklch(60.71% 0.02684 87.86)",
+          "oklch(72.14% 0.02684 87.86)",
+          "oklch(83.57% 0.02684 87.86)",
+          "oklch(95.00% 0.02684 87.86)"
+        ]
+      },
+      "machine-dark": {
+        "role": "neutral",
+        "displayName": "Machine Dark",
+        "tonalRamp": [
+          "oklch(15.00% 0.02544 180.17)",
+          "oklch(26.43% 0.02544 180.17)",
+          "oklch(37.86% 0.02544 180.17)",
+          "oklch(49.29% 0.02544 180.17)",
+          "oklch(60.71% 0.02544 180.17)",
+          "oklch(72.14% 0.02544 180.17)",
+          "oklch(83.57% 0.02544 180.17)",
+          "oklch(95.00% 0.02544 180.17)"
+        ]
+      },
+      "machine-red": {
+        "role": "secondary",
+        "displayName": "Machine Red",
+        "tonalRamp": [
+          "oklch(15.00% 0.17382 33.60)",
+          "oklch(26.43% 0.17382 33.60)",
+          "oklch(37.86% 0.17382 33.60)",
+          "oklch(49.29% 0.17382 33.60)",
+          "oklch(60.71% 0.17382 33.60)",
+          "oklch(72.14% 0.17382 33.60)",
+          "oklch(83.57% 0.17382 33.60)",
+          "oklch(95.00% 0.17382 33.60)"
+        ]
+      },
+      "machine-mint": {
+        "role": "secondary",
+        "displayName": "Machine Mint",
+        "tonalRamp": [
+          "oklch(15.00% 0.04960 179.21)",
+          "oklch(26.43% 0.04960 179.21)",
+          "oklch(37.86% 0.04960 179.21)",
+          "oklch(49.29% 0.04960 179.21)",
+          "oklch(60.71% 0.04960 179.21)",
+          "oklch(72.14% 0.04960 179.21)",
+          "oklch(83.57% 0.04960 179.21)",
+          "oklch(95.00% 0.04960 179.21)"
+        ]
+      },
+      "machine-brass": {
+        "role": "secondary",
+        "displayName": "Machine Brass",
+        "tonalRamp": [
+          "oklch(15.00% 0.08508 83.40)",
+          "oklch(26.43% 0.08508 83.40)",
+          "oklch(37.86% 0.08508 83.40)",
+          "oklch(49.29% 0.08508 83.40)",
+          "oklch(60.71% 0.08508 83.40)",
+          "oklch(72.14% 0.08508 83.40)",
+          "oklch(83.57% 0.08508 83.40)",
+          "oklch(95.00% 0.08508 83.40)"
+        ]
+      },
+      "machine-rubber": {
+        "role": "neutral",
+        "displayName": "Machine Rubber",
+        "tonalRamp": [
+          "oklch(15.00% 0.01182 135.01)",
+          "oklch(26.43% 0.01182 135.01)",
+          "oklch(37.86% 0.01182 135.01)",
+          "oklch(49.29% 0.01182 135.01)",
+          "oklch(60.71% 0.01182 135.01)",
+          "oklch(72.14% 0.01182 135.01)",
+          "oklch(83.57% 0.01182 135.01)",
+          "oklch(95.00% 0.01182 135.01)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Exhibition statement",
+        "purpose": "Main exhibition heading."
+      },
+      "headline": {
+        "displayName": "Catalog headline",
+        "purpose": "Catalog and dossier headings."
+      },
+      "title": {
+        "displayName": "Exhibit title",
+        "purpose": "Selected project caption title."
+      },
+      "body": {
+        "displayName": "Reading text",
+        "purpose": "Dossier and history prose, up to 65ch."
+      },
+      "label": {
+        "displayName": "Exhibit metadata",
+        "purpose": "Small caption metadata."
+      },
+      "quotation": {
+        "displayName": "Italic quotation",
+        "purpose": "Georgia italic emphasis in the maker dossier."
+      }
+    },
+    "shadows": [
+      {
+        "name": "catalog-lift",
+        "value": "0 20px 90px #1c2f3240",
+        "purpose": "Separate the native dialog from the exhibition."
+      }
+    ],
+    "motion": [
+      {
+        "name": "catalog-unfold",
+        "value": "0.35s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Open from translateY(35px) rotate(1deg) and opacity 0.4."
+      },
+      {
+        "name": "selector-tick",
+        "value": "height 0.3s, background 0.3s",
+        "purpose": "Expose physical selection."
+      },
+      {
+        "name": "row-inset",
+        "value": "padding 0.2s",
+        "purpose": "Move project row content inward by 8px on hover."
+      },
+      {
+        "name": "yaw-inertia",
+        "value": "velocity *= 0.93; yaw += (targetYaw - yaw) * 0.1",
+        "purpose": "Frame-based inertia; reduced motion bypasses both."
+      },
+      {
+        "name": "assembly-ease",
+        "value": "explode += (targetExplode - explode) * 0.075",
+        "purpose": "Separate mechanical levels; immediate with reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1600px"
+      },
+      {
+        "name": "compact",
+        "value": "1000px"
+      },
+      {
+        "name": "mobile",
+        "value": "650px"
+      },
+      {
+        "name": "narrow",
+        "value": "370px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Catalog access",
+      "kind": "button",
+      "refersTo": "catalog-button",
+      "description": "Underlined entry to the exhibition catalog.",
+      "html": "<button class=\"ds-catalog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M4 4h7v16H4zM13 4h7v16h-7\"/></svg><span>Exhibition catalog</span><span class=\"ds-count\">15</span></button>",
+      "css": ".ds-catalog{background:none;border:0;color:var(--ink,#293c36);cursor:pointer;font-family:\"Archivo Variable\",sans-serif;display:flex;gap:13px;align-items:center;font-size:13px;min-height:44px;border-bottom:1px solid var(--ink,#293c36);padding:0 0 9px}.ds-catalog svg{width:22px;height:22px}.ds-count{font:10px var(--mono,\"IBM Plex Mono\",monospace);border:1px solid #a9afa4;border-radius:50%;width:25px;height:25px;display:grid;place-content:center}.ds-catalog:hover{color:var(--red,#b73821)}.ds-catalog:focus-visible{outline:2px solid var(--red,#b73821);outline-offset:5px;}.ds-catalog:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Motion control",
+      "kind": "button",
+      "refersTo": "machine-control",
+      "description": "Circular pause control with red pressed state.",
+      "html": "<button class=\"ds-control\" aria-label=\"Pause motion\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M8 5v14M16 5v14\"/></svg></button>",
+      "css": ".ds-control{background:none;border:0;color:var(--ink,#293c36);cursor:pointer;font-family:\"Archivo Variable\",sans-serif;height:40px;min-width:40px;border:1px solid #a2ab9c;border-radius:50%;display:flex;align-items:center;justify-content:center}.ds-control svg{width:17px;height:17px}.ds-control[aria-pressed=\"true\"]{color:var(--red,#b73821);border-color:var(--red,#b73821)}.ds-control:hover{color:var(--red,#b73821)}.ds-control:focus-visible{outline:2px solid var(--red,#b73821);outline-offset:5px;}.ds-control:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Selector arrow",
+      "kind": "button",
+      "refersTo": "selector-arrow",
+      "description": "Outlined circular directional control with inverted hover surface.",
+      "html": "<button class=\"ds-arrow\" aria-label=\"Next exhibit\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></button>",
+      "css": ".ds-arrow{background:none;border:0;color:var(--ink,#293c36);cursor:pointer;font-family:\"Archivo Variable\",sans-serif;border:1px solid #8a9787;border-radius:50%;width:43px;height:43px;display:grid;place-content:center}.ds-arrow svg{width:22px;height:22px}.ds-arrow:hover{background:var(--ink,#293c36);color:var(--paper,#ede9df)}.ds-arrow:focus-visible{outline:2px solid var(--red,#b73821);outline-offset:5px;}.ds-arrow:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Catalog sections",
+      "kind": "nav",
+      "refersTo": "catalog-tab",
+      "description": "Ruled section buttons that wrap on mobile; selection uses red and increased weight.",
+      "html": "<div class=\"ds-tabs\" role=\"group\" aria-label=\"Catalog sections\"><button aria-pressed=\"true\">The collection <span>15</span></button><button aria-pressed=\"false\">The maker</button><button aria-pressed=\"false\">Field history</button><button aria-pressed=\"false\">Credentials</button><button aria-pressed=\"false\">Correspondence</button></div>",
+      "css": ".ds-tabs{display:flex;flex-direction:column;gap:2px;max-width:270px}.ds-tabs button{background:none;border:0;color:var(--ink,#293c36);cursor:pointer;font-family:\"Archivo Variable\",sans-serif;text-align:left;display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #d4d5ca;font-size:13px}.ds-tabs button span{font:10px var(--mono,\"IBM Plex Mono\",monospace)}.ds-tabs button[aria-pressed=\"true\"]{color:var(--red,#b73821);font-weight:650}.ds-tabs button:hover{color:var(--red,#b73821)}.ds-tabs button:focus-visible{outline:2px solid var(--red,#b73821);outline-offset:5px;}.ds-tabs button:active{transform:translateY(1px)}@media(max-width:650px){.ds-tabs{flex-direction:row;flex-wrap:wrap;gap:0 18px;max-width:none;padding-top:8px}.ds-tabs button{padding:10px 0}}"
+    },
+    {
+      "name": "Project search",
+      "kind": "input",
+      "refersTo": "search",
+      "description": "Visible label above a transparent underlined field.",
+      "html": "<label class=\"ds-search\">Find a project<input type=\"search\" placeholder=\"Try guardrails, RAG, TypeScript\" autocomplete=\"off\"></label>",
+      "css": ".ds-search{font-family:\"Archivo Variable\",sans-serif;color:var(--ink,#293c36);font-size:11px;display:flex;flex-direction:column;gap:8px}.ds-search input{border:0;border-bottom:1px solid #8c9b88;background:transparent;border-radius:0;padding:12px 0;color:var(--ink,#293c36);font:16px \"Archivo Variable\",sans-serif}.ds-search input::placeholder{color:#66755f}.ds-search input:focus-visible{outline:2px solid var(--red,#b73821);outline-offset:3px}"
+    },
+    {
+      "name": "Project row",
+      "kind": "button",
+      "refersTo": "project-row",
+      "description": "Numbered catalog entry with metadata and a trailing arrow.",
+      "html": "<button class=\"ds-row\"><span class=\"ds-num\">01</span><span><strong>Selected project</strong><small>Agent safety / Evaluation</small></span><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></button>",
+      "css": ".ds-row{background:none;border:0;color:var(--ink,#293c36);cursor:pointer;font-family:\"Archivo Variable\",sans-serif;width:100%;display:flex;align-items:center;gap:22px;text-align:left;padding:20px 0;border-bottom:1px solid #c9cdbf;transition:padding .2s}.ds-num{font:10px var(--mono,\"IBM Plex Mono\",monospace);color:#65745e}.ds-row strong{display:block;font-weight:500;font-size:20px;letter-spacing:-.02em}.ds-row small{display:block;font-size:10px;margin-top:7px;color:#63705f}.ds-row svg{margin-left:auto;width:19px;height:22px}.ds-row:hover{padding-left:8px;color:var(--red,#b73821)}.ds-row:focus-visible{outline:2px solid var(--red,#b73821);outline-offset:5px;}.ds-row:active{transform:translateY(1px)}@media(prefers-reduced-motion:reduce){.ds-row{transition:none}}"
+    },
+    {
+      "name": "Exhibit ticks",
+      "kind": "custom",
+      "description": "Physical numbered selector; the selected tick becomes taller, thicker and red.",
+      "html": "<div class=\"ds-track\" role=\"group\" aria-label=\"Select an exhibit\"><button class=\"ds-tick\" aria-label=\"Exhibit 1\" aria-pressed=\"true\"><span></span><small>01</small></button><button class=\"ds-tick\" aria-label=\"Exhibit 2\" aria-pressed=\"false\"><span></span><small>02</small></button></div>",
+      "css": ".ds-track{display:flex;justify-content:space-between;height:56px;width:100%}.ds-tick{background:none;border:0;color:var(--ink,#293c36);cursor:pointer;font-family:\"Archivo Variable\",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:32px;padding:0 6px 6px}.ds-tick span{width:1px;height:15px;background:#8f9a8a;transition:height .3s,background .3s}.ds-tick small{font:9px var(--mono,\"IBM Plex Mono\",monospace);color:#66735f}.ds-tick[aria-pressed=\"true\"] span{height:31px;width:3px;background:var(--red,#b73821)}.ds-tick[aria-pressed=\"true\"] small{color:var(--red,#b73821)}.ds-tick:hover span{height:25px;background:var(--ink,#293c36)}.ds-tick:focus-visible{outline:2px solid var(--red,#b73821);outline-offset:5px;}.ds-tick:active{transform:translateY(1px)}@media(prefers-reduced-motion:reduce){.ds-tick span{transition:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Unfinished Machines",
+    "overview": "A warm, precise mechanical exhibition makes engineering work tangible. The central object invites turning, winding and disassembly; its surrounding typography reads like an exhibition label. The atmosphere is curious and tactile, with enough restraint for the work and its evidence to remain readable.\n\nThe visual relationship is between a materially shaded machine and a flat paper catalog. Motion communicates assembly, selection and stored energy. The catalog provides a direct reading path to every project and the maker's background, including when the sculpture cannot render.",
+    "keyCharacteristics": [
+      "Warm paper, green-black ink and restrained oxide-red emphasis.",
+      "Solid mechanical geometry with cream, mint and brass materials.",
+      "Tight sans-serif headlines, small monospaced exhibit labels and occasional italic serif emphasis.",
+      "Circular physical controls, ruled catalog entries and square paper surfaces.",
+      "Optional motion and sound with an independently usable catalog."
+    ],
+    "rules": [
+      {
+        "name": "The Material Boundary Rule",
+        "body": "Keep interface colors independent of the sculpture's lit material colors.",
+        "section": "colors"
+      },
+      {
+        "name": "The Physical Depth Rule",
+        "body": "Use real material shading for the machine and restrained surface layering for the catalog.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve paper, ink and oxide-red roles across interface additions.",
+      "Do reserve monospaced type for labels, numbers and technical material lists.",
+      "Do keep catalog sections visible on mobile and keep project reading independent of WebGL.",
+      "Do preserve visible keyboard focus, pressed-state labels and optional motion and audio.",
+      "Do use solid geometry and material shading when extending the machine."
+    ],
+    "donts": [
+      "Don't replace the exhibition with a conventional navbar, static hero or scrolling card grid.",
+      "Don't introduce terminal styling or floating wireframe spheres.",
+      "Don't treat the mechanical sculpture as a literal model of the underlying software.",
+      "Don't autoplay audio or make animation necessary to reach the work.",
+      "Don't turn every catalog entry into a raised, rounded card."
+    ]
+  }
+}

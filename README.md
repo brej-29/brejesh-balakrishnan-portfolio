@@ -1,90 +1,49 @@
-# BREJ·OS — portfolio
+# The Unfinished Machines
 
-An immersive single-page portfolio for Brejesh Balakrishnan, framed as one
-inference run through an 8-node pipeline (mirroring the 8-node LangGraph
-pipeline in the RAG Agent Workbench project). Scroll position *is* the state
-of the system: a continuous WebGL environment morphs through eight formations
-as you move.
-
-`01 INGEST` hero → `02 PARSE` identity terminal → `03 RETRIEVE` projects →
-`04 TRACE` experience → `05 WEIGHTS` skills → `06 METRICS` stats →
-`07 EVAL` certificates → `08 OUTPUT` contact → footer (`exit 0`).
+An experimental portfolio for Brejesh Balakrishnan, AI Engineer. A sunlit mechanical exhibition replaces the previous BREJ OS experience. This is separate from his current portfolio.
 
 ## Run
 
-```bash
-npm install
-npm run dev        # http://localhost:5178
-npm run build      # typecheck + production build to dist/
-npm run preview    # serve the production build
+```sh
+npm ci
+npm run dev
 ```
 
-## Scene architecture (`src/gl/`)
+Vite serves at http://localhost:5178. Build with `npm run build`; preview the production build with `npm run preview`.
 
-Three layers compose the world, graded by a custom post chain:
+## Explore
 
-| file | role |
-|---|---|
-| `shaders.ts` | Shared GLSL: hash/value noise, a divergence-free flow field, and the eight **formation functions** |
-| `scene.ts` | Layer composition, per-stage looks, camera rig, theme, quality governor |
-| `post.ts` | Bright-pass → separable blur → anamorphic streak → composite (CA, grain, vignette, warp, grade) |
-
-The key decision: **particle positions are evaluated analytically in the
-vertex shader**, not simulated on the CPU or in a GPGPU ping-pong. Each point
-carries a stable random seed; the shader evaluates its position for stage A
-and stage B, mixes them, and adds flow-field drift. Consequences:
-
-- zero per-frame CPU work and no vertex uploads (the previous version lerped
-  ~27k floats every frame)
-- 60k points on desktop instead of 9k
-- **works on WebGL1** — no float render targets required, so devices without
-  `EXT_color_buffer_float` still get the full scene rather than a fallback
-
-Turbulence peaks at the midpoint of every stage change, so the field
-dissolves and re-crystallises as a phase transition rather than sliding
-between two poses.
-
-Written in GLSL ES 1.00 so one source compiles on both WebGL1 and WebGL2.
+- Drag the sculpture to rotate it with inertia. Click it or the project title to open its dossier.
+- Select one of 15 exhibits with the numbered selector, previous/next buttons, or left/right arrow keys.
+- Take the machine apart into floating assembly layers, or wind it to release a cascade of visual signals.
+- Five interchangeable cartridges interpret the collection: press, gate, library, lens and route assembly. These sculptures are artwork, not representations of measured benchmark results.
+- Sound is opt-in. Motion can be paused, follows reduced-motion preferences, and pauses when the catalog is open or the tab is hidden.
+- The exhibition catalog has searchable projects, career history, credentials, education, skills, resume and contact. Escape closes it and restores focus.
+- Direct links such as `/#proj-toolcall-guard` open a project. The catalog works even when WebGL is unavailable.
 
 ## Content
 
-`src/content/content.json` is generated from `content.xlsx` (in the
-brej-portfolio repo at `content/content.xlsx`) — the spreadsheet is the single
-source of truth. To update the site, regenerate the JSON and replace
-`src/content/content.json`; no code changes needed. `src/content/index.ts`
-holds the types and sort order.
+`content.updated.xlsx` is the structured source. `Brejesh_Portfolio_Brief.md` supplies the editorial rules and resolves known differences in `resume.pdf`. All 15 projects, six career entries, ten credentials and 63 skills are imported. The new supplied resume is served from `public/resume.pdf` unchanged. The brief notes that its SafetyOps training-corpus sentence still needs an owner revision; the site uses the corrected workbook wording.
 
-## Assets still needed
+On Windows, run `npm run generate:content` after editing the workbook. The dependency-free PowerShell importer writes `src/content/exhibition.json`. Commit that generated JSON so builds on other operating systems do not need PowerShell or Excel. Do not edit the generated JSON independently. The other portfolio's Next.js generator is not part of this Vite repository.
 
-- `public/resume.pdf` — the "Download Resume" CTA links to `/resume.pdf`.
-- `public/audio/login.mp3` *(optional)* — a licensed read of "Logging in to
-  system." If present it is used; if absent the boot sequence falls back to
-  `SpeechSynthesis`, and if that is unavailable too the intro stays
-  instrumental. No audio files ship with the repo.
-- `public/og.png` *(optional)* — social share image.
+## Architecture
 
-## Behavior notes
+- `src/main.ts`: semantic exhibition shell, catalog rendering, input handling, deep links and optional synthesized audio.
+- `src/exhibition/machine.ts`: Three.js geometry, lighting, cartridges, inertia and animation lifecycle.
+- `src/styles/exhibition.css`: paper/enamel visual system and responsive layouts.
+- `src/content/exhibition.json`: imported workbook records.
+- `scripts/import-content.ps1`: XLSX extraction using .NET ZIP and XML, without Excel automation.
 
-- **Sound** is entirely synthesised (WebAudio): sub drone, filtered noise bed,
-  irregular telemetry blips through a procedural convolution reverb, plus
-  per-interaction cues. Muted until the visitor opts in at the boot gate.
-  Volume slider and mute live in the HUD; both preferences persist.
-- **Themes**: `NIGHT` (default) and `DIAG` — a diagnostic-daylight art
-  direction, not an inversion. Daylight swaps glow for shadow, additive for
-  normal blending, bright particles for ink, and drops bloom and aberration
-  to near zero.
-- **Case studies** are deep-linkable: `#/project/<id>`. Opening morphs a veil
-  from the trigger to the panel; the View Transitions API is used for the DOM
-  swap where supported.
-- **Reduced motion** renders one composed still per state change, skips
-  typewriters and per-character animation, and disables the custom cursor.
-- **No WebGL** falls back to an art-directed CSS gradient, silently.
-- **Quality governor** samples wall-clock frame time and steps down DPR →
-  particle count → post processing if frames run long.
+No model calls, credentials, telemetry, external fonts or runtime APIs. The page links to external project sites; their uptime is outside this build.
 
-## Debug hooks (dev only)
+## Verification
 
-```js
-__scene.stats()   // { label, downgrades, drawCount, particles, post, dpr }
-__scene.pause()   // freeze the render loop (useful for screenshots)
+```sh
+npm run build
+npm test
 ```
+
+Playwright uses installed Microsoft Edge by default on this Windows workstation. Set `PW_CHANNEL=chrome` for Chrome, or adjust the channel in `playwright.config.ts` for bundled Chromium in CI. Five integration tests cover all project dossiers, search and empty states, catalog sections, deep links, keyboard/focus, resume access, reduced motion, WebGL fallback and responsive overflow. Captures are generated under `.impeccable/review/` at 1440, 768, 390 and 360 pixels.
+
+The branch is `experiment/kinetic-observatory`. Nothing has been published or merged to main. Set deployment-specific social URLs when choosing a host; this experiment does not claim the current portfolio's domain.

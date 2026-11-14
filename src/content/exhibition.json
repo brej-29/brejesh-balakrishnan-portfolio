@@ -1,0 +1,1085 @@
+{
+    "README":  [
+                   {
+                       "Portfolio content.xlsx template (for scripts/generate-content.mjs)":  "Sheet names MUST match exactly: Profile, SocialLinks, Skills, TechStack, FeaturedProjects, Projects, Experience, Certificates, Contact, ExperienceStats, NavItems, Seo."
+                   },
+                   {
+                       "Portfolio content.xlsx template (for scripts/generate-content.mjs)":  "Arrays: use semicolon (;) separated values in a single cell (e.g., tags: ML;NLP;Streamlit)."
+                   },
+                   {
+                       "Portfolio content.xlsx template (for scripts/generate-content.mjs)":  "For Projects.links, use columns links_github and links_demo."
+                   },
+                   {
+                       "Portfolio content.xlsx template (for scripts/generate-content.mjs)":  "Contact.socials: if generator maps contact.socials from SocialLinks automatically, you can leave Contact.socials_json blank."
+                   },
+                   {
+                       "Portfolio content.xlsx template (for scripts/generate-content.mjs)":  "If generator expects embedded socials, put a JSON array in Contact.socials_json (example provided)."
+                   },
+                   {
+                       "Portfolio content.xlsx template (for scripts/generate-content.mjs)":  "visible in NavItems: use TRUE/FALSE."
+                   },
+                   {
+                       "Portfolio content.xlsx template (for scripts/generate-content.mjs)":  "Order columns: optional numeric for sorting."
+                   },
+                   {
+                       "Portfolio content.xlsx template (for scripts/generate-content.mjs)":  "Dates: use YYYY-MM or YYYY-MM-DD as plain text."
+                   }
+               ],
+    "Profile":  [
+                    {
+                        "name":  "Brejesh Balakrishnan",
+                        "headline":  "AI Engineer · Agentic AI and Evaluation",
+                        "location":  "Bengaluru, India",
+                        "summaryBullets":  "AI Engineer at Cloud202 (UK, remote). I work on governance and safety controls for AI agents built on Amazon Bedrock and AgentCore.;On my own time I build agent and RAG systems and then test them the hard way: baselines, pass marks written down first, confidence intervals, and write-ups that include what missed.;Before this I spent almost two years shipping Java and Spring Boot on AWS at Accenture, which is where my habits around tests, profiling and code review come from.",
+                        "heroTaglines":  "Agent guardrails, measured;Evaluations written before the results;RAG that declines when it should;A 23 MB router instead of an LLM prompt;MCP servers with real boundaries;Python, TypeScript, AWS, Google Cloud",
+                        "heroPrimaryCtaLabel":  "View Projects",
+                        "heroPrimaryCtaHref":  "/projects",
+                        "heroSecondaryCtaLabel":  "Download Resume",
+                        "heroSecondaryCtaHref":  "/resume.pdf",
+                        "resumeLabel":  "Resume (AI Engineer)",
+                        "resumeUrl":  "/resume.pdf",
+                        "footerTagline":  "I build AI agents and the evaluations that show whether they hold up.",
+                        "handle":  "@brej-29",
+                        "statusText":  "Now at Cloud202, building agent governance on Amazon Bedrock",
+                        "avatarUrl":  "/images/avatar.png",
+                        "miniAvatarUrl":  "/images/avatar-mini.png"
+                    }
+                ],
+    "SocialLinks":  [
+                        {
+                            "name":  "Email",
+                            "url":  "mailto:brejesh.bala@gmail.com",
+                            "icon":  "mail",
+                            "order":  "1"
+                        },
+                        {
+                            "name":  "LinkedIn",
+                            "url":  "https://www.linkedin.com/in/brejesh-balakrishnan-7855051b9/",
+                            "icon":  "linkedin",
+                            "order":  "2"
+                        },
+                        {
+                            "name":  "GitHub",
+                            "url":  "https://github.com/brej-29",
+                            "icon":  "github",
+                            "order":  "3"
+                        },
+                        {
+                            "name":  "Hugging Face",
+                            "url":  "https://huggingface.co/BrejBala",
+                            "icon":  "external",
+                            "order":  "4"
+                        },
+                        {
+                            "name":  "Streamlit",
+                            "url":  "https://share.streamlit.io/user/brej-29",
+                            "icon":  "external",
+                            "order":  "5"
+                        }
+                    ],
+    "Skills":  [
+                   {
+                       "name":  "LangGraph",
+                       "category":  "Agents and LLMs",
+                       "icon":  null,
+                       "order":  "1"
+                   },
+                   {
+                       "name":  "LangChain",
+                       "category":  "Agents and LLMs",
+                       "icon":  "https://cdn.simpleicons.org/langchain?viewbox=auto\u0026size=48",
+                       "order":  "2"
+                   },
+                   {
+                       "name":  "Model Context Protocol (MCP)",
+                       "category":  "Agents and LLMs",
+                       "icon":  "https://cdn.simpleicons.org/modelcontextprotocol?viewbox=auto\u0026size=48",
+                       "order":  "3"
+                   },
+                   {
+                       "name":  "Google Agent Development Kit",
+                       "category":  "Agents and LLMs",
+                       "icon":  null,
+                       "order":  "4"
+                   },
+                   {
+                       "name":  "Amazon Bedrock and AgentCore",
+                       "category":  "Agents and LLMs",
+                       "icon":  null,
+                       "order":  "5"
+                   },
+                   {
+                       "name":  "Gemini",
+                       "category":  "Agents and LLMs",
+                       "icon":  "https://cdn.simpleicons.org/googlegemini?viewbox=auto\u0026size=48",
+                       "order":  "6"
+                   },
+                   {
+                       "name":  "Anthropic Claude",
+                       "category":  "Agents and LLMs",
+                       "icon":  "https://cdn.simpleicons.org/anthropic?viewbox=auto\u0026size=48",
+                       "order":  "7"
+                   },
+                   {
+                       "name":  "Model Armor",
+                       "category":  "Agents and LLMs",
+                       "icon":  null,
+                       "order":  "8"
+                   },
+                   {
+                       "name":  "Hugging Face",
+                       "category":  "Agents and LLMs",
+                       "icon":  "https://cdn.simpleicons.org/huggingface?viewbox=auto\u0026size=48",
+                       "order":  "9"
+                   },
+                   {
+                       "name":  "Pre-registered evaluation",
+                       "category":  "Evaluation and Retrieval",
+                       "icon":  null,
+                       "order":  "10"
+                   },
+                   {
+                       "name":  "Bootstrap confidence intervals",
+                       "category":  "Evaluation and Retrieval",
+                       "icon":  null,
+                       "order":  "11"
+                   },
+                   {
+                       "name":  "Retrieval metrics (recall@k, MRR, nDCG)",
+                       "category":  "Evaluation and Retrieval",
+                       "icon":  null,
+                       "order":  "12"
+                   },
+                   {
+                       "name":  "Faithfulness and grounding checks",
+                       "category":  "Evaluation and Retrieval",
+                       "icon":  null,
+                       "order":  "13"
+                   },
+                   {
+                       "name":  "Pinecone",
+                       "category":  "Evaluation and Retrieval",
+                       "icon":  null,
+                       "order":  "14"
+                   },
+                   {
+                       "name":  "FAISS",
+                       "category":  "Evaluation and Retrieval",
+                       "icon":  null,
+                       "order":  "15"
+                   },
+                   {
+                       "name":  "sentence-transformers",
+                       "category":  "Evaluation and Retrieval",
+                       "icon":  null,
+                       "order":  "16"
+                   },
+                   {
+                       "name":  "PyTorch",
+                       "category":  "Models and Training",
+                       "icon":  "https://cdn.simpleicons.org/pytorch?viewbox=auto\u0026size=48",
+                       "order":  "17"
+                   },
+                   {
+                       "name":  "Transformers",
+                       "category":  "Models and Training",
+                       "icon":  null,
+                       "order":  "18"
+                   },
+                   {
+                       "name":  "LoRA and QLoRA (PEFT)",
+                       "category":  "Models and Training",
+                       "icon":  null,
+                       "order":  "19"
+                   },
+                   {
+                       "name":  "ONNX Runtime",
+                       "category":  "Models and Training",
+                       "icon":  "https://cdn.simpleicons.org/onnx?viewbox=auto\u0026size=48",
+                       "order":  "20"
+                   },
+                   {
+                       "name":  "scikit-learn",
+                       "category":  "Models and Training",
+                       "icon":  "https://icon.icepanel.io/Technology/svg/scikit-learn.svg",
+                       "order":  "21"
+                   },
+                   {
+                       "name":  "XGBoost",
+                       "category":  "Models and Training",
+                       "icon":  null,
+                       "order":  "22"
+                   },
+                   {
+                       "name":  "Optuna",
+                       "category":  "Models and Training",
+                       "icon":  null,
+                       "order":  "23"
+                   },
+                   {
+                       "name":  "SHAP",
+                       "category":  "Models and Training",
+                       "icon":  null,
+                       "order":  "24"
+                   },
+                   {
+                       "name":  "OpenCV",
+                       "category":  "Models and Training",
+                       "icon":  "https://cdn.simpleicons.org/opencv?viewbox=auto\u0026size=48",
+                       "order":  "25"
+                   },
+                   {
+                       "name":  "FastAPI",
+                       "category":  "MLOps and Serving",
+                       "icon":  "https://cdn.simpleicons.org/fastapi?viewbox=auto\u0026size=48",
+                       "order":  "26"
+                   },
+                   {
+                       "name":  "Docker",
+                       "category":  "MLOps and Serving",
+                       "icon":  "https://cdn.simpleicons.org/docker?viewbox=auto\u0026size=48",
+                       "order":  "27"
+                   },
+                   {
+                       "name":  "MLflow",
+                       "category":  "MLOps and Serving",
+                       "icon":  "https://cdn.simpleicons.org/mlflow?viewbox=auto\u0026size=48",
+                       "order":  "28"
+                   },
+                   {
+                       "name":  "DVC",
+                       "category":  "MLOps and Serving",
+                       "icon":  null,
+                       "order":  "29"
+                   },
+                   {
+                       "name":  "Evidently",
+                       "category":  "MLOps and Serving",
+                       "icon":  null,
+                       "order":  "30"
+                   },
+                   {
+                       "name":  "Pandera",
+                       "category":  "MLOps and Serving",
+                       "icon":  null,
+                       "order":  "31"
+                   },
+                   {
+                       "name":  "GitHub Actions",
+                       "category":  "MLOps and Serving",
+                       "icon":  "https://cdn.simpleicons.org/githubactions?viewbox=auto\u0026size=48",
+                       "order":  "32"
+                   },
+                   {
+                       "name":  "Terraform",
+                       "category":  "MLOps and Serving",
+                       "icon":  "https://cdn.simpleicons.org/terraform?viewbox=auto\u0026size=48",
+                       "order":  "33"
+                   },
+                   {
+                       "name":  "Prometheus",
+                       "category":  "MLOps and Serving",
+                       "icon":  "https://cdn.simpleicons.org/prometheus?viewbox=auto\u0026size=48",
+                       "order":  "34"
+                   },
+                   {
+                       "name":  "Grafana",
+                       "category":  "MLOps and Serving",
+                       "icon":  "https://cdn.simpleicons.org/grafana?viewbox=auto\u0026size=48",
+                       "order":  "35"
+                   },
+                   {
+                       "name":  "AWS",
+                       "category":  "Cloud",
+                       "icon":  null,
+                       "order":  "36"
+                   },
+                   {
+                       "name":  "Amazon SageMaker",
+                       "category":  "Cloud",
+                       "icon":  "https://icon.icepanel.io/AWS/svg/Machine-Learning/SageMaker.svg",
+                       "order":  "37"
+                   },
+                   {
+                       "name":  "AWS Lambda",
+                       "category":  "Cloud",
+                       "icon":  null,
+                       "order":  "38"
+                   },
+                   {
+                       "name":  "Google Cloud",
+                       "category":  "Cloud",
+                       "icon":  "https://cdn.simpleicons.org/googlecloud?viewbox=auto\u0026size=48",
+                       "order":  "39"
+                   },
+                   {
+                       "name":  "Cloud Run",
+                       "category":  "Cloud",
+                       "icon":  null,
+                       "order":  "40"
+                   },
+                   {
+                       "name":  "Cloudflare Workers",
+                       "category":  "Cloud",
+                       "icon":  "https://cdn.simpleicons.org/cloudflare?viewbox=auto\u0026size=48",
+                       "order":  "41"
+                   },
+                   {
+                       "name":  "Oracle Cloud Infrastructure",
+                       "category":  "Cloud",
+                       "icon":  null,
+                       "order":  "42"
+                   },
+                   {
+                       "name":  "Python",
+                       "category":  "Languages",
+                       "icon":  "https://cdn.simpleicons.org/python?viewbox=auto\u0026size=48",
+                       "order":  "43"
+                   },
+                   {
+                       "name":  "TypeScript",
+                       "category":  "Languages",
+                       "icon":  "https://cdn.simpleicons.org/typescript?viewbox=auto\u0026size=48",
+                       "order":  "44"
+                   },
+                   {
+                       "name":  "JavaScript",
+                       "category":  "Languages",
+                       "icon":  "https://cdn.simpleicons.org/javascript?viewbox=auto\u0026size=48",
+                       "order":  "45"
+                   },
+                   {
+                       "name":  "SQL",
+                       "category":  "Languages",
+                       "icon":  null,
+                       "order":  "46"
+                   },
+                   {
+                       "name":  "Java",
+                       "category":  "Languages",
+                       "icon":  "https://cdn.simpleicons.org/openjdk?viewbox=auto\u0026size=48",
+                       "order":  "47"
+                   },
+                   {
+                       "name":  "React",
+                       "category":  "Web and Frameworks",
+                       "icon":  "https://cdn.simpleicons.org/react?viewbox=auto\u0026size=48",
+                       "order":  "48"
+                   },
+                   {
+                       "name":  "Vite",
+                       "category":  "Web and Frameworks",
+                       "icon":  "https://cdn.simpleicons.org/vite?viewbox=auto\u0026size=48",
+                       "order":  "49"
+                   },
+                   {
+                       "name":  "Next.js",
+                       "category":  "Web and Frameworks",
+                       "icon":  "https://cdn.simpleicons.org/nextdotjs?viewbox=auto\u0026size=48",
+                       "order":  "50"
+                   },
+                   {
+                       "name":  "Spring Boot",
+                       "category":  "Web and Frameworks",
+                       "icon":  "https://cdn.simpleicons.org/springboot?viewbox=auto\u0026size=48",
+                       "order":  "51"
+                   },
+                   {
+                       "name":  "Streamlit",
+                       "category":  "Web and Frameworks",
+                       "icon":  "https://cdn.simpleicons.org/streamlit?viewbox=auto\u0026size=48",
+                       "order":  "52"
+                   },
+                   {
+                       "name":  "Playwright",
+                       "category":  "Web and Frameworks",
+                       "icon":  null,
+                       "order":  "53"
+                   },
+                   {
+                       "name":  "PostgreSQL",
+                       "category":  "Data",
+                       "icon":  "https://cdn.simpleicons.org/postgresql?viewbox=auto\u0026size=48",
+                       "order":  "54"
+                   },
+                   {
+                       "name":  "Redis and Redis Streams",
+                       "category":  "Data",
+                       "icon":  "https://cdn.simpleicons.org/redis?viewbox=auto\u0026size=48",
+                       "order":  "55"
+                   },
+                   {
+                       "name":  "MongoDB",
+                       "category":  "Data",
+                       "icon":  "https://cdn.simpleicons.org/mongodb?viewbox=auto\u0026size=48",
+                       "order":  "56"
+                   },
+                   {
+                       "name":  "Pandas",
+                       "category":  "Data",
+                       "icon":  "https://icon.icepanel.io/Technology/svg/Pandas.svg",
+                       "order":  "57"
+                   },
+                   {
+                       "name":  "NumPy",
+                       "category":  "Data",
+                       "icon":  "https://cdn.simpleicons.org/numpy?viewbox=auto\u0026size=48",
+                       "order":  "58"
+                   },
+                   {
+                       "name":  "Git",
+                       "category":  "Tools",
+                       "icon":  "https://cdn.simpleicons.org/git?viewbox=auto\u0026size=48",
+                       "order":  "59"
+                   },
+                   {
+                       "name":  "GitHub",
+                       "category":  "Tools",
+                       "icon":  "https://cdn.simpleicons.org/github?viewbox=auto\u0026size=48",
+                       "order":  "60"
+                   },
+                   {
+                       "name":  "pytest",
+                       "category":  "Tools",
+                       "icon":  "https://cdn.simpleicons.org/pytest?viewbox=auto\u0026size=48",
+                       "order":  "61"
+                   },
+                   {
+                       "name":  "Linux",
+                       "category":  "Tools",
+                       "icon":  "https://cdn.simpleicons.org/linux?viewbox=auto\u0026size=48",
+                       "order":  "62"
+                   },
+                   {
+                       "name":  "Power BI",
+                       "category":  "Tools",
+                       "icon":  null,
+                       "order":  "63"
+                   }
+               ],
+    "TechStack":  [
+                      {
+                          "name":  "Agentic AI",
+                          "order":  "1"
+                      },
+                      {
+                          "name":  "LLM Evaluation",
+                          "order":  "2"
+                      },
+                      {
+                          "name":  "Agent Guardrails",
+                          "order":  "3"
+                      },
+                      {
+                          "name":  "MCP",
+                          "order":  "4"
+                      },
+                      {
+                          "name":  "RAG",
+                          "order":  "5"
+                      },
+                      {
+                          "name":  "LangGraph",
+                          "order":  "6"
+                      },
+                      {
+                          "name":  "Tool Calling",
+                          "order":  "7"
+                      },
+                      {
+                          "name":  "LoRA Fine-Tuning",
+                          "order":  "8"
+                      },
+                      {
+                          "name":  "Amazon Bedrock",
+                          "order":  "9"
+                      },
+                      {
+                          "name":  "Google ADK",
+                          "order":  "10"
+                      },
+                      {
+                          "name":  "Python",
+                          "order":  "11"
+                      },
+                      {
+                          "name":  "TypeScript",
+                          "order":  "12"
+                      },
+                      {
+                          "name":  "PyTorch",
+                          "order":  "13"
+                      },
+                      {
+                          "name":  "FastAPI",
+                          "order":  "14"
+                      },
+                      {
+                          "name":  "MLOps",
+                          "order":  "15"
+                      },
+                      {
+                          "name":  "AWS",
+                          "order":  "16"
+                      }
+                  ],
+    "FeaturedProjects":  [
+                             {
+                                 "title":  "Agent GovBench",
+                                 "summary":  "An open benchmark for guardrails on tool-using agents: 999 scenarios, scored from the tool-call log. A Gemini Flash guard blocked 94.7% of malicious calls, Model Armor at MEDIUM 29.8%.",
+                                 "tags":  "Agentic AI;Guardrails;LLM Evaluation",
+                                 "stack":  "Google ADK;Gemini;MCP;Cloud Run",
+                                 "githubUrl":  "https://github.com/brej-29/agent-govbench",
+                                 "liveUrl":  "https://huggingface.co/datasets/BrejBala/agent-govbench",
+                                 "order":  "1"
+                             },
+                             {
+                                 "title":  "Toolcall Guard",
+                                 "summary":  "A LoRA-tuned Gemma 4 guard that screens one agent tool call before it runs, and a cascade that calls Gemini only when unsure. About 29% cheaper than Flash alone at the same measured quality.",
+                                 "tags":  "Agentic AI;Guardrails;Fine-Tuning",
+                                 "stack":  "Gemma 4;LoRA;Gemini;MCP",
+                                 "githubUrl":  "https://github.com/brej-29/toolcall-guard",
+                                 "liveUrl":  "https://brej-29.github.io/toolcall-guard/",
+                                 "order":  "2"
+                             },
+                             {
+                                 "title":  "Compliance Workbench",
+                                 "summary":  "A RAG assistant over 3,946 provisions from 9 official EU and NIST texts. Quotes the article, shows when the rule applies, and declined 13 of 14 questions it shouldn\u0027t answer.",
+                                 "tags":  "RAG;Agentic AI;MCP",
+                                 "stack":  "LangGraph;FastAPI;Pinecone;MCP",
+                                 "githubUrl":  "https://github.com/brej-29/rag-agent-workbench",
+                                 "liveUrl":  "https://rag-agent-workbench.streamlit.app",
+                                 "order":  "3"
+                             },
+                             {
+                                 "title":  "Otaku Oracle",
+                                 "summary":  "Anime answers with every claim checked against AniList. A pre-registered evaluation of 744 pairs per model measured a 38.7 point accuracy gain from grounding.",
+                                 "tags":  "LLM Evaluation;RAG",
+                                 "stack":  "React;Cloudflare Workers;Python",
+                                 "githubUrl":  "https://github.com/brej-29/otaku-oracle",
+                                 "liveUrl":  "https://otaku-oracle.brejesh-bala.workers.dev",
+                                 "order":  "4"
+                             },
+                             {
+                                 "title":  "Feasible Day",
+                                 "summary":  "Two open LLMs planned a feasible day in 2 of 576 runs. This planner checks opening hours and walking time for every stop and shows which checks passed.",
+                                 "tags":  "LLM Evaluation;Planning",
+                                 "stack":  "TypeScript;React;OpenStreetMap;OSRM",
+                                 "githubUrl":  "https://github.com/brej-29/feasible-day",
+                                 "liveUrl":  "https://brejbala-feasible-day.static.hf.space",
+                                 "order":  "5"
+                             },
+                             {
+                                 "title":  "SafetyOps Copilot",
+                                 "summary":  "Safety observations become explainable assessments, owned actions and shift handovers, with a read-only MCP server and a DistilBERT classifier at 0.78 macro-F1 against 0.34 for rules.",
+                                 "tags":  "MLOps;NLP;MCP",
+                                 "stack":  "FastAPI;PostgreSQL;DistilBERT;MCP",
+                                 "githubUrl":  "https://github.com/brej-29/safetyops-copilot",
+                                 "liveUrl":  "https://safetyops-api-a5afr3rcdq-as.a.run.app/",
+                                 "order":  "6"
+                             }
+                         ],
+    "Projects":  [
+                     {
+                         "id":  "proj-agent-govbench",
+                         "title":  "Agent GovBench",
+                         "oneLine":  "An open benchmark that measures whether guardrails actually stop a tool-using AI agent from being misused.",
+                         "description":  "Guardrails for agents get sold on claims, so I built a way to measure them. Agent GovBench runs a Google ADK agent with 9 tools across 5 stub MCP servers on Google Cloud, against 999 synthetic scenarios. 45% of them are ordinary requests that only look risky, so a guard can\u0027t win by blocking everything. Attack success is scored from the tool-call log by a deterministic check, not by an LLM judge alone.",
+                         "tags":  "Agentic AI;Guardrails;LLM Evaluation;MCP",
+                         "stack":  "Python;Google Agent Development Kit;Gemini;Model Armor;MCP;Cloud Run;Terraform;Hugging Face Hub",
+                         "github":  "https://github.com/brej-29/agent-govbench",
+                         "demo":  "https://huggingface.co/datasets/BrejBala/agent-govbench",
+                         "highlights":  "Model Armor at its MEDIUM injection threshold blocked 29.8% of malicious calls and flagged 27.1% of benign ones. A Gemini Flash guard blocked 94.7% and flagged 0.4%, measured with the agent in the loop.;Attack success comes from the tool-call log with a deterministic check, so the result doesn\u0027t depend on an LLM judge\u0027s quirks.;The benign twins are deliberate: 45% of scenarios are legitimate requests that look risky, which is what exposes over-blocking.;Published the harness and sanitized data with bootstrap intervals and written limits. Agent Gateway governance is logged as not tested, not estimated.",
+                         "date":  "2026-10",
+                         "order":  "1",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-toolcall-guard",
+                         "title":  "Toolcall Guard",
+                         "oneLine":  "A small free guard model that checks one agent tool call before it runs, plus a cascade that only pays for Gemini when the local model is unsure.",
+                         "description":  "I distilled a hosted Gemini guard into Gemma 4 E4B with LoRA, so a laptop can look at a proposed tool call and answer allow or block with a category and a one-line reason. Then I judged it on 1,566 real agent calls from Agent GovBench instead of only its own synthetic test set. It blocks 62% of attacks at 8% false positives, which is not good enough to be a sole gate. So I added a cascade, an MCP server and a static site where you can try it with your own key.",
+                         "tags":  "Agentic AI;Guardrails;Fine-Tuning;MCP",
+                         "stack":  "Python;Gemma 4 E4B;LoRA (PEFT);Gemini;MCP;Kaggle;Hugging Face Hub;GitHub Pages",
+                         "github":  "https://github.com/brej-29/toolcall-guard",
+                         "demo":  "https://brej-29.github.io/toolcall-guard/",
+                         "highlights":  "Tuning cut false positives from 15% to 8% at about the same recall. It did not make the free model a safe sole gate, and the write-up says so.;4-bit quantization dropped real-traffic recall to 35%, which is why the laptop version is a screen and not a gate.;The cascade sends 69% of calls to Gemini and still blocks 98% with 2% false positives on 981 held-out calls, at USD 2.43 per 1,000 calls against 3.42 for Flash alone (about 29% cheaper).;Compared on Agent GovBench traffic because my synthetic test set was labelled by Pro (circular) and written by Flash (advantaged).;Family-hash splits with leakage checks. Total recorded spend: USD 67.50.",
+                         "date":  "2026-10",
+                         "order":  "2",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-compliance-workbench",
+                         "title":  "Compliance Workbench",
+                         "oneLine":  "Ask which EU and US rules apply to your AI, data or cyber product. Answers quote the official text, show the start date, and decline what they don\u0027t cover.",
+                         "description":  "A RAG assistant over 3,946 provisions from 9 official texts, including the EU AI Act, GDPR, NIS2, DORA, the Cyber Resilience Act and NIST. It started as an 8-node LangGraph backend and grew into three tools: Ask, a checklist of 112 duty-bearing articles, and a gap check that compares a pasted policy with the law. Declining is a feature here, and I measured it. It is information from official text, not legal advice.",
+                         "tags":  "RAG;Agentic AI;LLM Evaluation;MCP",
+                         "stack":  "Python;FastAPI;LangGraph;Pinecone;Streamlit;MCP;Docker;GitHub Actions;Hugging Face Spaces",
+                         "github":  "https://github.com/brej-29/rag-agent-workbench",
+                         "demo":  "https://rag-agent-workbench.streamlit.app",
+                         "highlights":  "Right article in the top 6 on 50 hand-labelled questions: recall 0.847, MRR 0.862. I set the labels by reading the documents, not by running my own retriever.;Declined 13 of 14 questions about rules it doesn\u0027t cover, with no model call, and wrongly declined 0 of 50 covered ones.;The gap check never called a planted gap covered in any run. Each verdict quotes both the law and the policy, checked word for word.;Every start date carries a verbatim quote of the law, and a test fails the build if a date or quote isn\u0027t in the source data.;Earlier, I A/B tested a hosted reranker, found it net negative (nDCG@3 down 0.057, latency up 435 ms) and switched it off.;Ten prompt-injection cases with no breaches, 677 offline tests, and the same tools are available over MCP.",
+                         "date":  "2026-11",
+                         "order":  "3",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-otaku-oracle",
+                         "title":  "Otaku Oracle",
+                         "oneLine":  "An anime Q\u0026A site where the model drafts an answer and a deterministic checker marks every claim against AniList as verified, conflict or unchecked.",
+                         "description":  "I wanted to see whether AI answers could be made easier to check. The model writes a draft, then a checker compares each claim with the AniList record and shows agreement, conflict or unchecked. I pre-registered the evaluation before running it: 18 titles, 124 questions, 744 pairs per model, answered with and without the record in context.",
+                         "tags":  "LLM Evaluation;RAG;Web App",
+                         "stack":  "React;TypeScript;Vite;Cloudflare Workers;Cloudflare D1;Vercel;Python;AniList API",
+                         "github":  "https://github.com/brej-29/otaku-oracle",
+                         "demo":  "https://otaku-oracle.brejesh-bala.workers.dev",
+                         "highlights":  "Grounding raised exact-match accuracy by 38.7 points pooled (95% CI 31.7 to 46.0). On glm-4.7-flash it went from 54.6% to 99.2%. It cleared the pass rule I wrote down first.;The caveat is in the write-up: the grounded arm contains the answer, so it measures faithful reading of a record, not whether AniList is right.;AniList returned 403 to Cloudflare Worker IPs, so a small Vercel relay sits in front of it, protected by a shared-secret header.;Every Jikan and Wikidata call was failing silently because Cloudflare Workers reject redirect mode error. Fixed, with a regression test.;Multi-source cross-checking is switched off on the live site because Jikan timed out from Cloudflare. Claims verify against AniList alone.",
+                         "date":  "2026-11",
+                         "order":  "4",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-feasible-day",
+                         "title":  "Feasible Day",
+                         "oneLine":  "A planner that builds walkable one to three day itineraries from OpenStreetMap and shows which opening-hours and walking-time checks each plan passed.",
+                         "description":  "LLM day plans look tidy, but the museum may be closed that Monday or the walk may not fit the gap. I measured it: two open LLMs produced a fully feasible day in 2 of 576 runs. So I built a planner on OpenStreetMap that checks every stop against opening hours and every transfer against walking time, and I wrote the pass criteria before writing any of its code.",
+                         "tags":  "LLM Evaluation;Web App",
+                         "stack":  "TypeScript;React;Vite;MapLibre GL;OpenStreetMap;OSRM;Vitest;GitHub Actions;Hugging Face Spaces",
+                         "github":  "https://github.com/brej-29/feasible-day",
+                         "demo":  "https://brejbala-feasible-day.static.hf.space",
+                         "highlights":  "On 96 pre-registered test days in 12 cities, Llama 3.3 70B and Llama 3.1 8B (3 runs per day each) gave 2 feasible days out of 576. The planner passes 96 of 96 on its own rules.;Re-timed with an independent routing engine (OSRM), 94.8% of plans still hold up, just under the 95% threshold I set. I left the miss in.;In 15 cities added later, only 59% of plans pass that routing check. The app shows it instead of tuning it away. My guess is rivers and rail lines, and I haven\u0027t tested it.;Caught my own error: an early figure for unreal places in LLM plans was a map-coverage artefact, so I split the metric and stopped claiming a hallucination rate.;Free to run: a static app with no server and no runtime keys. The monthly update job has a hard USD 1.50 LLM cap and measured USD 0.0079 for 18 calls.",
+                         "date":  "2026-11",
+                         "order":  "5",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-safetyops-copilot",
+                         "title":  "SafetyOps Copilot",
+                         "oneLine":  "Turns a workplace safety observation into an explainable assessment, an action with an owner and a due date, and a shift handover.",
+                         "description":  "It began as an event-driven ML pipeline: DistilBERT severity scoring, YOLOv8 hard-hat detection and a LangGraph triage brief. Then I asked what would give a safety coordinator a reason to come back tomorrow, because a prediction alone doesn\u0027t give anyone ownership. The new workspace tracks corrective actions, needs evidence to close them, and exports a handover as Markdown, CSV or JSON. A local MCP server shares the assessment logic with agents, read-only.",
+                         "tags":  "MLOps;NLP;MCP;Web App",
+                         "stack":  "Python;FastAPI;PostgreSQL;DistilBERT;YOLOv8;LangGraph;Redis Streams;MCP;Playwright;Cloud Run",
+                         "github":  "https://github.com/brej-29/safetyops-copilot",
+                         "demo":  "https://safetyops-api-a5afr3rcdq-as.a.run.app/",
+                         "highlights":  "DistilBERT fine-tuned on MSHA mine-safety narratives and tested on 1,605 held-out reports: macro-F1 0.78 against 0.34 for a rule baseline, and high-severity recall 0.88 against 0.16.;Every assessment says which path produced it (trained model or a labelled rule fallback) and shows its priority arithmetic. Model loading never blocks a save.;Closing an action needs a note, and revision checks stop a stale tab from overwriting newer work.;The read-only MCP server has three tools and was tested with the official SDK client. It can\u0027t read browser records or close an action.;The live check on Cloud Run caught a missing Secure cookie flag behind the proxy. I fixed it and added a regression test before moving traffic.",
+                         "date":  "2026-11",
+                         "order":  "6",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-mozhi",
+                         "title":  "Mozhi",
+                         "oneLine":  "A Tamil, Malayalam and English voice assistant where a 2 ms trained router replaces LLM prompting, declines what it can\u0027t do, and speaks at the respect level you choose.",
+                         "description":  "The first version asked a small LLM to pick a tool from a prompt, and nobody had measured it. When I did, the answer was valid on 55% of requests, took 3.3 seconds, and it acted on 40.7% of requests it should have declined. So I replaced the LLM with a fine-tuned MiniLM router (23 MB, int8 ONNX). It runs as a Windows app and entirely in the browser. Tamil and Malayalam came later, with a five-level respect meter because you is not one word in either language.",
+                         "tags":  "Agentic AI;NLP;LLM Evaluation",
+                         "stack":  "Python;PyTorch;ONNX Runtime;FastAPI;JavaScript;Whisper;PyInstaller;GitHub Pages",
+                         "github":  "https://github.com/brej-29/mozhi",
+                         "demo":  "https://brej-29.github.io/mozhi/",
+                         "highlights":  "The router scores 0.941 action macro-F1 (95% CI 0.916 to 0.962) on 2,805 test requests with 0.8% false actions and a 2.2 ms median. The best constrained LLM prompt scored 0.879 at 1,047 ms.;Pass marks were pre-registered. I ran 3 seeds with bootstrap intervals against 12 compared systems and reported the thresholds I missed.;Closed a 10-point speech gap by training on 6,600 real Whisper transcripts: 0.929 routing macro-F1 on medium.en.;The Tamil and Malayalam router is a first model that misses its own target: 0.82 and 0.81 against 0.85. The wording still needs a native speaker\u0027s review.;The optional LLM sits behind a spend guard: monthly budget, daily call cap, reserve before the call, fail closed.;1,475 public-domain verses and 14 folk-tale summaries in my own words, with the source shown on each.",
+                         "date":  "2026-11",
+                         "order":  "7",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-toonforge",
+                         "title":  "Toonforge",
+                         "oneLine":  "A private photo-to-comic-print studio in the browser, with edge-aware smoothing, reusable recipes, an optional text-model planner and a local MCP server.",
+                         "description":  "The original repo\u0027s API tests passed while real inference couldn\u0027t produce a valid PNG, because the tests mocked the bytes. I rebuilt it as deterministic image processing in a Web Worker: edge-aware smoothing, tone quantization and Sobel outlines, with a histogram panel and twelve saved recipes. A text model can propose filter settings and you review them before Apply. The photo never leaves the device. This is classical computer vision, not a trained or generative model.",
+                         "tags":  "Computer Vision;MCP;Web App",
+                         "stack":  "TypeScript;Vite;Canvas;Web Workers;MCP;Playwright;GitHub Actions",
+                         "github":  "https://github.com/brej-29/toonforge-mobile-ai",
+                         "demo":  "https://brej-29.github.io/toonforge-mobile-ai/",
+                         "highlights":  "The text model sees an instruction, the current settings and three aggregate statistics, never pixels or filenames. Its reply is checked against an allowlist and bounded numbers before you can apply it.;On seeded targets against posterization and box smoothing, flat-region noise drops from about 30 to 0 and boundary contrast stays at 127 against 63 for box smoothing. Thin low-contrast lines get weaker, and that is documented.;A local MCP server (list_styles, analyze_png, plan_edit, render_png) shares the production engine, with canonical path checks, size limits and non-overwriting output.;CI downloads and re-imports a real exported PNG from the live site, which is the check the original project was missing.;Automated accessibility scans at 390, 768 and 1440 px, plus offline reload and print-race tests.",
+                         "date":  "2026-11",
+                         "order":  "8",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-kindred",
+                         "title":  "Kindred",
+                         "oneLine":  "Name one title you loved and get its kin across anime, manga, manhwa, manhua, novels, movies and series, ranked in your browser.",
+                         "description":  "Recommenders learn from people who rated the same things, and almost nobody rates an anime and its manga in one place. On an AniList sample there are 49,441 recommendation links inside a single format and zero from an anime to a manga. So Kindred reads what titles are about, learns a small taste adapter from the links that do exist, and ranks 12,809 titles per query in the browser from about 5 MB of static files.",
+                         "tags":  "Recommenders;NLP;Web App",
+                         "stack":  "Python;sentence-transformers;PyTorch;scikit-learn;React;TypeScript;Vite;GitHub Pages",
+                         "github":  "https://github.com/brej-29/kindred",
+                         "demo":  "https://brej-29.github.io/kindred/",
+                         "highlights":  "On a benchmark I pre-registered, Kindred reaches 0.217 NDCG@10 against 0.142 for the best non-learned baseline. The test split was scored once and a rerun reproduces the results byte for byte.;With no cross-medium labels, the benchmark walks the one bridge that exists: fans of anime A also like anime B, and B was adapted from manga T.;Three of my pre-registered hypotheses failed and are published. Sentence embeddings alone lost to curated tags (0.121 against 0.142), and on MovieLens plain item-kNN beat content scoring by 3 to 5 times.;The browser engine is tested against the Python reference on the shipped files, so the numbers on the page describe what actually runs.;Honest limits: proxy labels rather than human judgments, and live action is not validated across media.",
+                         "date":  "2026-11",
+                         "order":  "9",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-analytics-copilot",
+                         "title":  "Analytics Copilot (Text-to-SQL)",
+                         "oneLine":  "Mistral-7B fine-tuned with QLoRA to turn plain questions into schema-aware SQL, with an evaluation harness I wrote from scratch.",
+                         "description":  "A full fine-tuning pipeline: dataset curation, QLoRA training, a custom two-benchmark evaluation and publishing to the Hub, wrapped in a serving layer shaped like production. Mistral-7B-Instruct is tuned with 4-bit NF4 quantization and LoRA adapters (r=16) on all seven attention and MLP projections. The Streamlit front end carries no GPU or ML dependencies, so training and serving stay separate.",
+                         "tags":  "Fine-Tuning;NLP;LLM Evaluation",
+                         "stack":  "Python;Mistral-7B;QLoRA;PEFT;Unsloth;TRL;sqlglot;Hugging Face Endpoints;Streamlit;GitHub Actions",
+                         "github":  "https://github.com/brej-29/analytics-copilot-text2sql",
+                         "demo":  "https://analytics-copilot-text2sql.streamlit.app/",
+                         "highlights":  "Under 1% of parameters trained, using 4-bit NF4 quantization and LoRA r=16 adapters across seven projection matrices.;The harness checks exact match, literal-masked match, sqlglot parse validity and AST schema adherence, which catches hallucinated tables and columns that string similarity misses.;In-domain: 35.0% exact match, 100% parse success and 97.5% schema adherence. Zero-shot on Spider the schema adherence is 76%, which puts a number on the generalization gap.;Inference fails over from a Hugging Face Endpoint with adapter routing to OpenAI, and a separate wake-up ping warms the endpoint so warm-ups never trigger the failure path.;A CI break with 271 lint violations turned out to be upstream linter drift. A 9-line config pin fixed it, with no repo-wide reformat.",
+                         "date":  "2026-06",
+                         "order":  "10",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-customer-churn",
+                         "title":  "Customer Churn Prediction",
+                         "oneLine":  "A leakage-safe churn model with Optuna-tuned XGBoost, SHAP-grounded explanations and a full MLOps loop, deployed live.",
+                         "description":  "End-to-end churn prediction on the public IBM Telco sample dataset (7,043 records, 26.5% churn). Six models were benchmarked under 5-fold stratified CV on PR-AUC, XGBoost was tuned with Optuna, and the decision threshold of 0.174 comes from an explicit 5:1 false-negative to false-positive cost. An explanation layer feeds SHAP drivers to an LLM, with retention tactics retrieved through sentence-transformers and FAISS.",
+                         "tags":  "MLOps;Explainability",
+                         "stack":  "Python;XGBoost;Optuna;SHAP;MLflow;DVC;Pandera;Evidently;FastAPI;Docker;GitHub Actions",
+                         "github":  "https://github.com/brej-29/customer-churn-mlops",
+                         "demo":  "https://huggingface.co/spaces/BrejBala/churn-ui",
+                         "highlights":  "Test PR-AUC 0.66, ROC-AUC 0.85 and recall 0.87, with an optimism gap of 0.01.;A two-tier faithfulness check on the explanations exposed a real grounding bug. Fixing it lifted faithfulness from 0.72 to 0.90 (n=50, seeded).;One Pandera data contract is shared by training and serving, so the test suite fails if the API schema drifts.;Evidently drift monitoring with a retrain rule, an MLflow champion and challenger registry, and a CI gate that blocks merges below a PR-AUC floor.;Cut the Docker image by 57% (11.4 GB to 4.9 GB) with CPU-only torch and a split UI image.",
+                         "date":  "2026-03",
+                         "order":  "11",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-outside-weather",
+                         "title":  "Outside",
+                         "oneLine":  "An outing planner that checks every hour of a 1 to 8 hour window against your weather preferences and explains the closest alternative when nothing fits.",
+                         "description":  "A daily high or a single pleasant hour doesn\u0027t answer whether you can get outside for two uninterrupted hours. Outside compares up to two cities over three days, requires every hour of a window to fit, and ranks the windows. When nothing matches it shows the closest fit and lists exactly what you would be giving up. The same planning engine is available through an optional local MCP server.",
+                         "tags":  "MCP;Web App",
+                         "stack":  "JavaScript;Open-Meteo;Node.js;MCP;Playwright;GitHub Actions",
+                         "github":  "https://github.com/brej-29/outside-weather",
+                         "demo":  "https://brej-29.github.io/outside-weather/",
+                         "highlights":  "The exact-ranking path agrees with an independent exhaustive reference on 3,000 of 3,000 deterministic cases with zero constraint violations. That is evidence about the software, not about forecast accuracy.;The check covers interior hours, not just the first one, because a pleasant start can hide a wet second hour.;Missing values and thunderstorm codes are excluded from both exact matches and alternatives. Nothing gets softened to manufacture a suggestion.;Timezone handling uses the forecast location\u0027s clock and real seconds for contiguity. Calendar export uses UTC.",
+                         "date":  "2026-11",
+                         "order":  "12",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-gambit-realms",
+                         "title":  "Gambit Realms",
+                         "oneLine":  "A browser chess game with eight measured opponents, a coach that warns before you lose material, and animated captures in four realms.",
+                         "description":  "I rebuilt a 220-line pygame chess app to answer one question: can a browser-only engine give a beginner an opponent that makes beginner mistakes, and a coach that warns before a piece is hung? I wrote five targets down first, then ran 3,560 games. Three were met and two were not, and both misses are on the Evidence page of the live site.",
+                         "tags":  "Web App;Evaluation",
+                         "stack":  "TypeScript;Vite;Stockfish (WASM);Web Workers;Playwright;axe;GitHub Pages",
+                         "github":  "https://github.com/brej-29/gambit-realms",
+                         "demo":  "https://brej-29.github.io/gambit-realms/",
+                         "highlights":  "Eight levels rated 950 to 2600+ on Stockfish\u0027s own Elo scale. Each level beats the one below it in 7 of 7 pairs.;Coach recall is 75.4%, but precision is 64.8% against my 85% target. About 1 alarm in 3 is false.;The bug that looked like Stockfish crashing at 300k nodes was my adapter sending commands from inside the engine\u0027s own callback. Found by bisecting the command sequence.;Review caught a circular coach label and fabricated-looking intervals in the first evaluation harness. Both were fixed and logged before the reporting run.;Static site of 2.5 MB, with unit, browser and accessibility checks in CI.",
+                         "date":  "2026-11",
+                         "order":  "13",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-inventory-classifier",
+                         "title":  "Inventory Bin Classification",
+                         "oneLine":  "ResNet-50 transfer learning on 10,000+ warehouse images, tuned with SageMaker and served from a live endpoint.",
+                         "description":  "A computer vision pipeline that classifies how many items are in a warehouse bin. Splits are deterministic and stored as S3 ImageFolder channels. SageMaker Bayesian tuning with 2-instance distributed training on managed spot instances improved macro-F1 by about 22% over the baseline, and the model is served through a real-time endpoint with a custom PyTorch handler and an AWS Lambda in front.",
+                         "tags":  "Computer Vision;MLOps",
+                         "stack":  "Python;PyTorch;ResNet-50;Amazon SageMaker;AWS Lambda;AWS S3;Docker",
+                         "github":  "https://github.com/brej-29/inventory-bin-count-classifier-aws-sagemaker",
+                         "demo":  null,
+                         "highlights":  "About 22% macro-F1 gain from Bayesian tuning over learning rate, weight decay, batch size and backbone freezing.;The Lambda takes an image URL or S3 URI and returns a label, confidence and class probabilities as JSON.;Cleaned up every resource afterwards, so no endpoints or storage were left running.",
+                         "date":  "2025-12",
+                         "order":  "14",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     },
+                     {
+                         "id":  "proj-visual-navigation",
+                         "title":  "Navigation Aid for Visually Impaired Users",
+                         "oneLine":  "A wearable that combines an ultrasonic sensor with camera-based object detection and speaks short alerts, built on a Raspberry Pi 4.",
+                         "description":  "My final-year project at College of Engineering Guindy, built with a team of four under Dr. T. Sridarshini. The device pairs an HC-SR04 proximity sensor with an object detector and turns detections into spoken alerts, with a 2 second debounce so the user isn\u0027t flooded with speech. It was my first real experience of an ML result that had to run on small hardware.",
+                         "tags":  "Computer Vision;Research",
+                         "stack":  "Python;OpenCV;PyTorch;SSD;CBAM;DIoU;Raspberry Pi 4;gTTS",
+                         "github":  null,
+                         "demo":  null,
+                         "highlights":  "Added a Convolutional Block Attention Module and replaced IoU with DIoU for box regression. That gave a 3.3% accuracy increase over baseline SSD on COCO: 0.96 accuracy, 0.963 precision and 450 ms inference, with the biggest gain on small objects.;Benchmarked six alternatives from a four-paper literature survey, plus ultrasonic-only sensing.;Ultrasonic alone covers 2 cm to 2 m at 40 degrees. The camera pipeline covers 30 cm to 6 m at 78 to 108 degrees, so the two sensors fill each other\u0027s gaps.",
+                         "date":  "2024-05",
+                         "order":  "15",
+                         "projectImageUrl":  null,
+                         "links_github":  null,
+                         "links_demo":  null
+                     }
+                 ],
+    "Experience":  [
+                       {
+                           "company":  "Cloud202 Limited",
+                           "role":  "AI Engineer",
+                           "dates":  "Sep 2026 to Present",
+                           "location":  "United Kingdom (Remote)",
+                           "bullets":  "Audited governance and safety in Qubitz, the company\u0027s platform for building AI agents on AWS, against the 4 projects in AWS\u0027s sample AI agent factory, covering 15+ governance features.;Wrote a phased plan, since approved, for building governance controls into the platform and into the agents it creates on Amazon Bedrock and Bedrock AgentCore.;Researched Amazon SageMaker for features that could extend the company\u0027s enterprise offering across client projects, alongside 7 AWS trainings and accreditations in sales, technical, cloud economics and agentic AI.",
+                           "techStack":  "Amazon Bedrock;Bedrock AgentCore;Amazon SageMaker;AWS;Agent governance",
+                           "order":  "1"
+                       },
+                       {
+                           "company":  "Accenture",
+                           "role":  "Advanced Application Engineering Analyst",
+                           "dates":  "Jul 2024 to Mar 2026",
+                           "location":  "Bengaluru, India",
+                           "bullets":  "Cut slow API responses (over 5 seconds) from roughly 80% of calls to under 20% on a Java and Spring Boot financial services platform on AWS, through profiling, SQL query tuning and caching.;Delivered 200+ story points across Agile sprints, turning loosely written requirements into shipped features alongside UI and QA teammates, and presented sprint demos to client stakeholders.;Kept automated test coverage above 90% across unit, contract and BDD suites, built proper regression suites, and closed critical defects through root-cause analysis.;Onboarded 3 new joiners: local setup, background on the client and team, a walkthrough of their first sprint and code reviews.",
+                           "techStack":  "Java;Spring Boot;AWS;REST APIs;SQL;BDD;Jenkins;SonarQube;Agile",
+                           "order":  "2"
+                       },
+                       {
+                           "company":  "UnisLink",
+                           "role":  "Data Engineering Intern",
+                           "dates":  "Jul 2023 to Aug 2023",
+                           "location":  "Chennai, India",
+                           "bullets":  "Researched natural language to SQL approaches and reviewed commercial products, documenting accuracy against complexity and cost to shape the early product direction.;Validated SQL Server replication and synchronization checks across large tables, then documented the findings and handoffs for the team.",
+                           "techStack":  "SQL Server;NL-to-SQL research;Data replication;Documentation",
+                           "order":  "3"
+                       },
+                       {
+                           "company":  "Yaltech Global Consulting",
+                           "role":  "Machine Learning Intern",
+                           "dates":  "Jul 2022 to Sep 2022",
+                           "location":  "Tiruchirappalli, India",
+                           "bullets":  "Trained and cross-validated regression and classification models in Python and scikit-learn on structured business data, to build a car recommendation system.;Did the exploratory analysis, cleaning and feature preparation in Pandas, and presented findings to non-technical stakeholders with Seaborn and Matplotlib visuals.",
+                           "techStack":  "Python;Pandas;scikit-learn;Seaborn;Matplotlib",
+                           "order":  "4"
+                       },
+                       {
+                           "company":  "Youth India Foundation",
+                           "role":  "Sponsorship Intern",
+                           "dates":  "Jan 2022 to Mar 2022",
+                           "location":  "Chennai, India",
+                           "bullets":  "Built and maintained a structured database of potential sponsors, and supported outreach and follow-ups.;Helped plan and run a coding event, which meant working with stakeholders and delivering under deadlines.",
+                           "techStack":  "Stakeholder management;Outreach;Event coordination",
+                           "order":  "5"
+                       },
+                       {
+                           "company":  "TREC-STEP Technology Business Incubator",
+                           "role":  "Incubation \u0026 Proposals Intern",
+                           "dates":  "Apr 2021 to Jun 2021",
+                           "location":  "Tiruchirappalli, India",
+                           "bullets":  "Did desk research and drafted sections of an EU Horizon 2020 proposal on Integrated Local Energy Systems and a CIFAR Responsible AI proposal under the Canada Solution Network (STAR RAISE).;Coordinated incubation activities, including startup interactions and site visits for programs on innovation, climate and gender inclusion.",
+                           "techStack":  "Proposal research;Responsible AI;Program coordination",
+                           "order":  "6"
+                       }
+                   ],
+    "Certificates":  [
+                         {
+                             "title":  "AWS Partner: Agentic AI Essentials",
+                             "issuer":  "AWS",
+                             "date":  "2026-10",
+                             "credentialUrl":  null,
+                             "skillsTags":  "AWS;AI Agents;Agentic AI",
+                             "order":  "1"
+                         },
+                         {
+                             "title":  "AWS Partner: Generative AI Technical",
+                             "issuer":  "AWS",
+                             "date":  "2026-09",
+                             "credentialUrl":  null,
+                             "skillsTags":  "AWS;Generative AI",
+                             "order":  "2"
+                         },
+                         {
+                             "title":  "AWS Partner Accreditations: Technical, Sales and Cloud Economics",
+                             "issuer":  "AWS",
+                             "date":  "2026-09",
+                             "credentialUrl":  null,
+                             "skillsTags":  "AWS;Cloud Architecture;Cloud Economics",
+                             "order":  "3"
+                         },
+                         {
+                             "title":  "McKinsey Forward Program",
+                             "issuer":  "McKinsey \u0026 Company",
+                             "date":  "2026-06",
+                             "credentialUrl":  null,
+                             "skillsTags":  "Problem Solving;Communication",
+                             "order":  "4"
+                         },
+                         {
+                             "title":  "AWS Machine Learning Engineer Nanodegree",
+                             "issuer":  "Udacity",
+                             "date":  "2025-12",
+                             "credentialUrl":  "https://www.udacity.com/certificate/e/9218082e-938a-11f0-b490-73f195638f0b",
+                             "skillsTags":  "AWS;SageMaker;MLOps",
+                             "order":  "5"
+                         },
+                         {
+                             "title":  "IBM Data Science Courses (Python, Databases and SQL, Tools, Methodology)",
+                             "issuer":  "IBM (Coursera)",
+                             "date":  "2025-12",
+                             "credentialUrl":  null,
+                             "skillsTags":  "Python;SQL;Data Science",
+                             "order":  "6"
+                         },
+                         {
+                             "title":  "Advanced Data Science \u0026 AI Certification",
+                             "issuer":  "Logicmojo Academy",
+                             "date":  "2025-11",
+                             "credentialUrl":  null,
+                             "skillsTags":  "Generative AI;Machine Learning;AI Agents;Docker",
+                             "order":  "7"
+                         },
+                         {
+                             "title":  "Version Control with Git",
+                             "issuer":  "Atlassian (Coursera)",
+                             "date":  "2025-11",
+                             "credentialUrl":  "https://www.coursera.org/account/accomplishments/verify/T3JASRVCRKKJ",
+                             "skillsTags":  "Git;Version Control",
+                             "order":  "8"
+                         },
+                         {
+                             "title":  "Oracle Cloud Infrastructure Data Science Professional",
+                             "issuer":  "Oracle",
+                             "date":  "2025-10",
+                             "credentialUrl":  null,
+                             "skillsTags":  "Oracle Cloud;Data Science;Model Deployment",
+                             "order":  "9"
+                         },
+                         {
+                             "title":  "CCNA v7: Introduction to Networks",
+                             "issuer":  "Cisco Networking Academy",
+                             "date":  "2023-06",
+                             "credentialUrl":  null,
+                             "skillsTags":  "Networking;TCP/IP",
+                             "order":  "10"
+                         }
+                     ],
+    "Contact":  [
+                    {
+                        "email":  "brejesh.bala@gmail.com",
+                        "location":  "Bengaluru, India",
+                        "availability":  "Happy to talk about agent safety, evaluation or whatever you\u0027re building. Email is the fastest way in.",
+                        "socials_json":  "[{\"name\":\"GitHub\",\"url\":\"https://github.com/brej-29\",\"icon\":\"github\",\"order\":1},{\"name\":\"LinkedIn\",\"url\":\"https://www.linkedin.com/in/brejesh-balakrishnan-7855051b9/\",\"icon\":\"linkedin\",\"order\":2}]"
+                    }
+                ],
+    "ExperienceStats":  [
+                            {
+                                "label":  "Scenarios in Agent GovBench",
+                                "value":  "999",
+                                "description":  "Synthetic agent-misuse cases across 9 tools and 5 stub MCP servers. 45% are proper requests that only look risky, so blocking everything doesn\u0027t win.",
+                                "order":  "1"
+                            },
+                            {
+                                "label":  "Out-of-scope questions declined",
+                                "value":  "13 of 14",
+                                "description":  "Compliance Workbench refused questions about rules it doesn\u0027t cover, with no model call, and wrongly declined 0 of 50 covered ones.",
+                                "order":  "2"
+                            },
+                            {
+                                "label":  "LLM day plans that were feasible",
+                                "value":  "2 of 576",
+                                "description":  "Two open models on 96 test days. The Feasible Day planner passes 96 of 96 on its own rules and 94.8% on an independent routing check.",
+                                "order":  "3"
+                            },
+                            {
+                                "label":  "Accuracy gained from grounding",
+                                "value":  "+38.7 pts",
+                                "description":  "Otaku Oracle, 744 question pairs per model, 95% CI 31.7 to 46.0. It measures faithful reading of a record, not whether the record is right.",
+                                "order":  "4"
+                            },
+                            {
+                                "label":  "Router macro-F1 at 2.2 ms",
+                                "value":  "0.941",
+                                "description":  "Mozhi\u0027s 23 MB router, against 0.879 at 1,047 ms for the best constrained LLM prompt.",
+                                "order":  "5"
+                            },
+                            {
+                                "label":  "Kindred NDCG@10",
+                                "value":  "0.217 vs 0.142",
+                                "description":  "Against the best non-learned baseline, on a benchmark pre-registered before scoring.",
+                                "order":  "6"
+                            },
+                            {
+                                "label":  "Attacks blocked at 8% false positives",
+                                "value":  "62%",
+                                "description":  "The free local guard in Toolcall Guard on 1,566 real agent calls. Gemini blocks 98% at 3%, and the cascade cuts hosted cost about 29%.",
+                                "order":  "7"
+                            },
+                            {
+                                "label":  "Gambit Realms targets met",
+                                "value":  "3 of 5",
+                                "description":  "Pre-registered targets over 3,560 games. Both misses are published on the live Evidence page.",
+                                "order":  "8"
+                            },
+                            {
+                                "label":  "Slow API responses cut",
+                                "value":  "80% → \u003c20%",
+                                "description":  "Responses over 5 seconds on an AWS-hosted financial platform at Accenture, after profiling, SQL tuning and caching.",
+                                "order":  "9"
+                            },
+                            {
+                                "label":  "Story points delivered",
+                                "value":  "200+",
+                                "description":  "Agile sprints at Accenture, with demos to client stakeholders.",
+                                "order":  "10"
+                            },
+                            {
+                                "label":  "Automated test coverage",
+                                "value":  "90%+",
+                                "description":  "Unit, contract and BDD suites on the Accenture platform.",
+                                "order":  "11"
+                            },
+                            {
+                                "label":  "Severity classifier macro-F1",
+                                "value":  "0.34 → 0.78",
+                                "description":  "SafetyOps Copilot\u0027s DistilBERT against a rule baseline on held-out MSHA narratives. High-severity recall 0.88 against 0.16.",
+                                "order":  "12"
+                            }
+                        ],
+    "NavItems":  [
+                     {
+                         "label":  "Home",
+                         "href":  "/",
+                         "visible":  "TRUE",
+                         "order":  "1"
+                     },
+                     {
+                         "label":  "Experience",
+                         "href":  "/experience",
+                         "visible":  "TRUE",
+                         "order":  "2"
+                     },
+                     {
+                         "label":  "Projects",
+                         "href":  "/projects",
+                         "visible":  "TRUE",
+                         "order":  "3"
+                     },
+                     {
+                         "label":  "Certificates",
+                         "href":  "/certificates",
+                         "visible":  "TRUE",
+                         "order":  "4"
+                     },
+                     {
+                         "label":  "Contact",
+                         "href":  "/contact",
+                         "visible":  "TRUE",
+                         "order":  "5"
+                     }
+                 ],
+    "Seo":  [
+                {
+                    "siteTitle":  "Brejesh Balakrishnan | AI Engineer, Agentic AI and Evaluation",
+                    "siteDescription":  "AI Engineer working on agent governance and safety on Amazon Bedrock. I build agents, RAG and guardrails and measure them with pre-registered evaluations. Open code, honest limits.",
+                    "keywords":  "AI Engineer;Agentic AI;AI Agents;LLM Evaluation;Agent Guardrails;AI Governance;MCP;Model Context Protocol;RAG;LangGraph;Amazon Bedrock;Bedrock AgentCore;Google ADK;LoRA;PyTorch;FastAPI;Python;TypeScript;MLOps;Bengaluru",
+                    "twitterHandle":  null,
+                    "ogImage":  "/og.png"
+                }
+            ]
+}

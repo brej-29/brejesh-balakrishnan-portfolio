@@ -1,5 +1,5 @@
 {
-  "name": "brej-os-portfolio",
+  "name": "unfinished-machines",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "generate:content": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/import-content.ps1"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.2.5",
@@ -16,6 +18,7 @@
     "three": "^0.177.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.0",
     "@types/three": "^0.177.0",
     "typescript": "^5.8.3",
     "vite": "^6.3.5"
