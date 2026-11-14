@@ -1,8 +1,10 @@
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./styles/exhibition.css";
+import "./styles/world.css";
 import archive from "./content/exhibition.json";
-import { createMachine } from "./exhibition/machine";
+import { createWorld } from "./exhibition/world";
+import { places, placeForProject } from "./exhibition/places";
 
 const projects = [...archive.Projects].sort((a, b) => +a.order - +b.order);
 const profile = archive.Profile[0];
@@ -35,77 +37,144 @@ const link = (url: string | null, label: string) =>
     : "";
 const app = document.querySelector<HTMLDivElement>("#app")!;
 app.innerHTML = `
-<a class="skip" href="#open-catalog">Skip to project catalog</a>
-<main class="exhibition" aria-label="The Unfinished Machines, an interactive portfolio">
-  <div class="signature"><span class="seal" aria-hidden="true">b.</span><div>Brejesh Balakrishnan<span>AI Engineer · Bengaluru</span></div></div>
-  <button class="catalog-button" id="open-catalog">${icon("book")}<span>Exhibition catalog</span><span class="count">15</span></button>
-  <div class="title-block"><h1>Machines with <br>something<br>to <em>prove.</em></h1><p>I build AI agents. Then I try<br>to prove myself wrong.</p></div>
-  <div class="edition" aria-hidden="true"><span>THE UNFINISHED MACHINES</span><span>A COLLECTION OF WORK & CURIOSITY</span></div>
-  <div id="machine" role="img" aria-label="Interactive mechanical sculpture. Drag to rotate, or use the controls below."></div>
-  <div class="object-note"><span class="note-line"></span><span>Built to be questioned.<br><b>Drag to turn. Click to inspect.</b><button id="wind">Wind the machine ${icon("play")}</button></span></div>
-  <div class="machine-tools" aria-label="Machine controls"><button id="explode" aria-pressed="false">${icon("expand")}<span>Take it apart</span></button><button id="motion" aria-label="Pause motion" aria-pressed="false">${icon("pause")}</button><button id="sound" aria-label="Enable sound" aria-pressed="false">${icon("sound")}</button></div>
-  <section class="exhibit-caption" aria-live="polite" aria-atomic="true"><div class="caption-meta"><span id="exhibit-number">EXHIBIT 01 / 15</span><span id="category">AGENT SAFETY</span></div><button id="inspect"><h2 id="project-title"></h2>${icon("out")}</button><p id="project-line"></p></section>
-  <div class="selector"><button id="prev" aria-label="Previous exhibit">${icon("prev")}</button><div class="selector-track" role="group" aria-label="Select an exhibit">${projects.map((p, i) => `<button class="tick" data-select="${i}" aria-label="Exhibit ${i + 1}: ${esc(p.title)}" aria-pressed="${i === 0}"><span></span><small>${String(i + 1).padStart(2, "0")}</small></button>`).join("")}</div><button id="next" aria-label="Next exhibit">${icon("next")}</button></div>
-  <div class="floor-note"><span>TURN THE SELECTOR. FOLLOW YOUR CURIOSITY.</span><button id="about">Meet the maker ${icon("out")}</button></div>
+<a class="skip" href="#open-catalog">Skip to the projects</a>
+<main class="elsewhere" aria-label="Elsewhere, a little world by Brejesh Balakrishnan">
+  <div class="sky-sun" aria-hidden="true"></div><div class="sky-stars" aria-hidden="true">${Array.from({ length: 42 }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;top:${(i * 23 + 7) % 78}%;width:${i % 3 === 0 ? 3 : 2}px;height:${i % 3 === 0 ? 3 : 2}px"></i>`).join("")}</div><div class="sky-grain" aria-hidden="true"></div>
+  <div class="world-heading"><p>A SMALL WORLD OF WHAT IF</p><h1>elsewhere<span>.</span></h1><span class="welcome-line">No deadlines here. Just a few delightful detours.</span></div>
+  <button class="maker-mark" id="about"><span class="maker-seal">b.</span><span>A world by<br><strong>Brejesh Balakrishnan</strong></span></button>
+  <button id="open-catalog" class="guide-button">${icon("book")}<span>Field guide<small>Projects, person & more</small></span>${icon("out")}</button>
+  <div id="world" aria-label="Interactive floating islands. Drag to look around. Use the destination buttons to explore."></div>
+  <div class="place-labels" aria-label="Places in Elsewhere">${places.map((p, i) => `<button class="place-label" data-place="${i}" aria-label="Visit ${p.name}" style="--place-color:${p.color}"><span class="label-number">0${i + 1}</span><span>${esc(p.name)}</span><span class="label-arrow">↗</span></button>`).join("")}</div>
+  <div class="travel-note"><span class="tiny-star">✳</span><p>Drag to wander.<br>Pick a place to begin.</p></div>
+  <div class="world-tools" aria-label="Play with the world">
+    <button id="ride" aria-pressed="false" title="Take a balloon ride"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 4-4 8-4 8h-4S6 12 6 8Z M9 3c-2 5 1 13 1 13m5-13c2 5-1 13-1 13m-4 2h4v4h-4z"/></svg><span>Take a ride</span></button>
+    <button id="plant" title="Plant a flower">✿<span>Plant a little joy</span></button>
+    <button id="daylight" aria-pressed="false" aria-label="Make it evening">☾<span>Evening</span></button>
+    <button id="home" aria-label="Reset world view" title="Reset world view">⌖</button>
+  </div>
+  <aside class="passport" aria-label="Your travel passport"><div><span>THE WANDERER'S PASSPORT</span><span id="stamp-count">0 / 5</span></div><div class="stamps">${places.map((p, i) => `<button data-stamp="${i}" aria-label="Visit ${p.name}" title="${p.name}" style="--place-color:${p.color}"><span>${p.glyph}</span><small>0${i + 1}</small></button>`).join("")}</div><p id="passport-note">Five places. No wrong turns.</p></aside>
+  <section class="postcard" aria-label="Discoveries at this destination">
+    <div class="postcard-top"><span id="place-name">A TICKET TO ANYWHERE</span><span id="exhibit-number">01 / 15</span></div>
+    <div id="arrival" aria-live="polite"><p id="place-note">A few curious things are waiting to be found.</p><button id="inspect"><span id="project-title"></span><span class="open-note">Open field note ${icon("out")}</span></button></div>
+    <p id="project-line" class="sr-only"></p><span id="category" class="sr-only"></span>
+    <div class="ticket-bottom"><button id="prev" aria-label="Previous project">${icon("prev")}</button><div id="local-projects" aria-label="Projects at this place"></div><button id="next" aria-label="Next project">${icon("next")}</button></div>
+  </section>
+  <div class="world-footer"><span>IMAGINARY PLACES. REAL CURIOSITY.</span><div><button id="motion" aria-label="Pause motion" aria-pressed="false">${icon("pause")}</button><button id="sound" aria-label="Enable sound" aria-pressed="false">${icon("sound")}</button><span>Made for the long way round.</span></div></div>
 </main>
-<dialog id="catalog" aria-labelledby="catalog-title"><div class="catalog-shell"><div class="catalog-head"><span class="catalog-mark">b. / field notes</span><button id="close" aria-label="Close catalog">${icon("close")}</button></div><div class="catalog-body"><aside class="catalog-index"><h2 id="catalog-title">The<br>exhibition<br>catalog.</h2><p>Real work.<br>Evidence included.</p><div class="tabs" role="group" aria-label="Catalog sections"><button data-tab="projects">The collection <span>15</span></button><button data-tab="about">The maker</button><button data-tab="experience">Field history</button><button data-tab="credentials">Credentials</button><button data-tab="contact">Correspondence</button></div><span class="index-footer">Brejesh Balakrishnan<br>AI Engineer · Cloud202</span></aside><div id="catalog-content" tabindex="-1"></div></div></div></dialog>
+<dialog id="catalog" aria-labelledby="catalog-title"><div class="catalog-shell"><div class="catalog-head"><span class="catalog-mark">ELSEWHERE POST OFFICE / FIELD GUIDE</span><button id="close" aria-label="Close catalog">${icon("close")}</button></div><div class="catalog-body"><aside class="catalog-index"><h2 id="catalog-title">Notes from<br>elsewhere.</h2><p>Real work.<br>Evidence included.</p><div class="tabs" role="group" aria-label="Catalog sections"><button data-tab="projects">The projects <span>15</span></button><button data-tab="about">The person</button><button data-tab="experience">The journey</button><button data-tab="credentials">Credentials</button><button data-tab="contact">Send a note</button></div><span class="index-footer">Brejesh Balakrishnan<br>AI Engineer · Cloud202</span></aside><div id="catalog-content" tabindex="-1"></div></div></div></dialog>
 <div id="toast" role="status"></div>`;
+
 const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
-let selected = 0,
-  exploded = false,
-  sound = false,
-  paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let machine: ReturnType<typeof createMachine> | undefined;
+let selected = 0;
+let activePlace = -1;
+let sound = false;
+let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let evening = false;
+let world: ReturnType<typeof createWorld> | undefined;
 let ctx: AudioContext | undefined;
+let toastTimer = 0;
+const visited = new Set<number>();
+function message(text: string) {
+  clearTimeout(toastTimer);
+  $("toast").textContent = text;
+  $("toast").classList.add("show");
+  toastTimer = window.setTimeout(
+    () => $("toast").classList.remove("show"),
+    5200,
+  );
+}
 function clickSound() {
   if (!sound) return;
   try {
     ctx ??= new AudioContext();
     void ctx.resume();
-    const oscillator = ctx.createOscillator(),
-      gain = ctx.createGain();
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(310 + selected * 18, ctx.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(
-      100,
-      ctx.currentTime + 0.07,
-    );
-    gain.gain.setValueAtTime(0.035, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
-    oscillator.connect(gain).connect(ctx.destination);
-    oscillator.start();
-    oscillator.stop(ctx.currentTime + 0.12);
+    [0, 0.08, 0.17].forEach((delay, i) => {
+      const oscillator = ctx!.createOscillator(),
+        gain = ctx!.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = [523.25, 659.25, 783.99][
+        (i + Math.max(activePlace, 0)) % 3
+      ];
+      gain.gain.setValueAtTime(0, ctx!.currentTime + delay);
+      gain.gain.linearRampToValueAtTime(0.035, ctx!.currentTime + delay + 0.01);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        ctx!.currentTime + delay + 0.55,
+      );
+      oscillator.connect(gain).connect(ctx!.destination);
+      oscillator.start(ctx!.currentTime + delay);
+      oscillator.stop(ctx!.currentTime + delay + 0.6);
+    });
   } catch {
     sound = false;
+    $("sound").setAttribute("aria-pressed", "false");
+    $("sound").setAttribute("aria-label", "Enable sound");
   }
 }
-function select(index: number) {
-  selected = (index + projects.length) % projects.length;
+function visit(index: number, project?: number) {
+  activePlace = index;
+  const place = places[index];
+  const fresh = !visited.has(index);
+  visited.add(index);
+  document
+    .querySelectorAll<HTMLElement>("[data-place]")
+    .forEach((b) =>
+      b.setAttribute("aria-pressed", String(+b.dataset.place! === index)),
+    );
+  document.querySelectorAll<HTMLElement>("[data-stamp]").forEach((b) => {
+    b.classList.toggle("stamped", visited.has(+b.dataset.stamp!));
+    b.setAttribute(
+      "aria-label",
+      `${visited.has(+b.dataset.stamp!) ? "Revisit" : "Visit"} ${places[+b.dataset.stamp!].name}`,
+    );
+  });
+  $("stamp-count").textContent = `${visited.size} / 5`;
+  $("place-name").textContent = place.name;
+  $("place-note").textContent = place.note;
+  document
+    .querySelector<HTMLElement>(".postcard")!
+    .style.setProperty("--ticket-accent", place.color);
+  document.querySelector(".elsewhere")!.classList.add("exploring");
+  world?.visit(index);
+  if (fresh) {
+    if (visited.size === 5) {
+      $("passport-note").textContent = "Officially, wonderfully lost.";
+      message(
+        "Five stamps. One very curious soul. Look up: someone is coming to say hello.",
+      );
+      world?.celebrate();
+    } else {
+      $("passport-note").textContent =
+        `${5 - visited.size} more ${visited.size === 4 ? "place" : "places"} to get a little lost.`;
+      message(`Passport stamped: ${place.name}.`);
+    }
+  }
+  selected = project ?? place.projects[0];
+  updateTicket();
+  clickSound();
+}
+function updateTicket() {
   const p = projects[selected];
   $("project-title").textContent = p.title;
   $("project-line").textContent = p.oneLine;
   $("exhibit-number").textContent =
-    `EXHIBIT ${String(selected + 1).padStart(2, "0")} / ${projects.length}`;
-  $("category").textContent = p.tags.split(";")[0].toUpperCase();
-  document
+    `${String(selected + 1).padStart(2, "0")} / 15`;
+  $("category").textContent = p.tags.split(";")[0];
+  const local = places[activePlace < 0 ? 0 : activePlace].projects;
+  $("local-projects").innerHTML = local
+    .map(
+      (n, i) =>
+        `<button data-select="${n}" aria-pressed="${n === selected}" aria-label="Discover ${esc(projects[n].title)}"><span>${String(i + 1).padStart(2, "0")}</span></button>`,
+    )
+    .join("");
+  $("local-projects")
     .querySelectorAll<HTMLButtonElement>("[data-select]")
-    .forEach((b) =>
-      b.setAttribute(
-        "aria-pressed",
-        String(Number(b.dataset.select) === selected),
-      ),
-    );
-  machine?.select(selected);
-  const tick = document.querySelector<HTMLElement>(
-    `[data-select="${selected}"]`,
-  )!;
-  const track = tick.parentElement!;
-  const tickBox = tick.getBoundingClientRect(),
-    trackBox = track.getBoundingClientRect();
-  track.scrollLeft +=
-    tickBox.left - trackBox.left - (track.clientWidth - tickBox.width) / 2;
-  clickSound();
+    .forEach((b) => (b.onclick = () => select(+b.dataset.select!)));
+}
+function select(index: number) {
+  const n = (index + projects.length) % projects.length;
+  visit(placeForProject(n), n);
 }
 const dialog = $<HTMLDialogElement>("catalog");
 let returnFocus: HTMLElement | null = null;
@@ -113,7 +182,7 @@ function openCatalog(tab = "projects", project?: number) {
   if (!dialog.open) returnFocus = document.activeElement as HTMLElement;
   renderTab(tab, project);
   if (!dialog.open) dialog.showModal();
-  machine?.pause(true);
+  world?.pause(true);
   document.body.classList.add("reading");
   $("catalog-content").scrollTop = 0;
 }
@@ -121,7 +190,7 @@ function closeCatalog() {
   dialog.close();
 }
 dialog.addEventListener("close", () => {
-  machine?.pause(false);
+  world?.pause(false);
   document.body.classList.remove("reading");
   history.replaceState(null, "", location.pathname + location.search);
   returnFocus?.focus();
@@ -136,19 +205,55 @@ $("inspect").onclick = () => openCatalog("projects", selected);
 $("prev").onclick = () => select(selected - 1);
 $("next").onclick = () => select(selected + 1);
 document
-  .querySelectorAll<HTMLButtonElement>("[data-select]")
-  .forEach((b) => (b.onclick = () => select(+b.dataset.select!)));
+  .querySelectorAll<HTMLButtonElement>("[data-place]")
+  .forEach((b) => (b.onclick = () => visit(+b.dataset.place!)));
+document
+  .querySelectorAll<HTMLButtonElement>("[data-stamp]")
+  .forEach((b) => (b.onclick = () => visit(+b.dataset.stamp!)));
 document
   .querySelectorAll<HTMLButtonElement>("[data-tab]")
   .forEach((b) => (b.onclick = () => renderTab(b.dataset.tab!)));
-$("explode").onclick = () => {
-  exploded = !exploded;
-  machine?.explode(exploded);
-  $("explode").setAttribute("aria-pressed", String(exploded));
-  $("explode").querySelector("span")!.textContent = exploded
-    ? "Put it together"
-    : "Take it apart";
+function syncRide() {
+  const riding = world?.isRiding() ?? false;
+  $("ride").setAttribute("aria-pressed", String(riding));
+  $("ride").querySelector("span")!.textContent = riding
+    ? "Land the balloon"
+    : "Take a ride";
+  document.querySelector(".elsewhere")!.classList.toggle("flying", riding);
+}
+$("ride").onclick = () => {
+  if (paused && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    paused = false;
+    syncMotion();
+  }
+  world?.ride();
+  syncRide();
   clickSound();
+};
+$("plant").onclick = () => {
+  world?.plant();
+  clickSound();
+};
+$("home").onclick = () => {
+  world?.home();
+  message("Back where the wandering began.");
+};
+$("daylight").onclick = () => {
+  evening = !evening;
+  world?.night(evening);
+  document.querySelector(".elsewhere")!.classList.toggle("evening", evening);
+  $("daylight").setAttribute("aria-pressed", String(evening));
+  $("daylight").setAttribute(
+    "aria-label",
+    evening ? "Make it afternoon" : "Make it evening",
+  );
+  $("daylight").innerHTML =
+    `${evening ? "☀" : "☾"}<span>${evening ? "Afternoon" : "Evening"}</span>`;
+  message(
+    evening
+      ? "The lamps are on. Stay as long as you like."
+      : "Another lovely afternoon in nowhere in particular.",
+  );
 };
 function syncMotion() {
   $("motion").innerHTML = icon(paused ? "play" : "pause");
@@ -157,13 +262,12 @@ function syncMotion() {
     paused ? "Resume motion" : "Pause motion",
   );
   $("motion").setAttribute("aria-pressed", String(paused));
-  machine?.run(!paused);
+  world?.run(!paused);
 }
 $("motion").onclick = () => {
   paused = !paused;
   syncMotion();
 };
-syncMotion();
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener(
   "change",
   (e) => {
@@ -178,14 +282,6 @@ $("sound").onclick = () => {
     "aria-label",
     sound ? "Disable sound" : "Enable sound",
   );
-  clickSound();
-};
-$("wind").onclick = () => {
-  if (paused) {
-    paused = false;
-    syncMotion();
-  }
-  machine?.pulse();
   clickSound();
 };
 window.addEventListener("keydown", (e) => {
@@ -205,6 +301,7 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     select(selected - 1);
   }
+  if (e.key.toLowerCase() === "h") world?.home();
 });
 function renderTab(tab: string, project?: number) {
   const content = $("catalog-content");
@@ -221,7 +318,7 @@ function renderTab(tab: string, project?: number) {
   );
   if (tab === "projects" && project !== undefined) {
     const p = projects[project];
-    content.innerHTML = `<button class="back" id="back">${icon("prev")} All 15 projects</button><article class="dossier"><span class="folio">EXHIBIT ${String(project + 1).padStart(2, "0")} / ${esc(p.date)}</span><h2>${esc(p.title)}</h2><p class="standfirst">${esc(p.oneLine)}</p><div class="external-links">${link(p.github, "Source code")}${link(p.demo, project === 0 ? "Benchmark data" : "Visit project")}</div><h3>What I built</h3><p>${esc(p.description)}</p><h3>Evidence & limitations</h3><ul class="evidence">${split(
+    content.innerHTML = `<button class="back" id="back">${icon("prev")} All 15 projects</button><article class="dossier"><span class="folio">FIELD NOTE ${String(project + 1).padStart(2, "0")} / ${esc(p.date)}</span><h2>${esc(p.title)}</h2><p class="standfirst">${esc(p.oneLine)}</p><div class="external-links">${link(p.github, "Source code")}${link(p.demo, project === 0 ? "Benchmark data" : "Visit project")}</div><h3>What I built</h3><p>${esc(p.description)}</p><h3>Evidence & limitations</h3><ul class="evidence">${split(
       p.highlights,
     )
       .map((v) => `<li>${esc(v)}</li>`)
@@ -240,7 +337,7 @@ function renderTab(tab: string, project?: number) {
     return;
   }
   if (tab === "projects") {
-    content.innerHTML = `<h2>Choose a machine.</h2><p class="intro">Fifteen projects. Their methods, results, and the parts that didn't hold up.</p><label class="search">Find a project<input id="search" type="search" placeholder="Try guardrails, RAG, TypeScript…" autocomplete="off"></label><div id="project-list"></div><p class="sculpture-note">The mechanical sculpture is an artistic interpretation, not a model of the underlying software.</p>`;
+    content.innerHTML = `<h2>Fifteen little what-ifs.</h2><p class="intro">Fifteen projects. Their methods, results, and the parts that didn't hold up.</p><label class="search">Find a project<input id="search" type="search" placeholder="Try guardrails, RAG, TypeScript…" autocomplete="off"></label><div id="project-list"></div><p class="sculpture-note">The places are imaginary. The projects, evidence and limitations are real.</p>`;
     const list = $("project-list");
     const draw = (query = "") => {
       const found = projects
@@ -257,7 +354,7 @@ function renderTab(tab: string, project?: number) {
                 `<button class="project-row" data-project="${i}"><span class="row-num">${String(i + 1).padStart(2, "0")}</span><span><strong>${esc(p.title)}</strong><small>${esc(p.tags.split(";").slice(0, 2).join(" / "))}</small></span>${icon("out")}</button>`,
             )
             .join("")
-        : '<p class="empty">No matching exhibits. Try a project name or a technology.</p>';
+        : '<p class="empty">No matching projects. Try a project name or a technology.</p>';
       list.querySelectorAll<HTMLButtonElement>("[data-project]").forEach(
         (b) =>
           (b.onclick = () => {
@@ -324,25 +421,25 @@ function renderTab(tab: string, project?: number) {
       }
     };
 }
-function hideSculptureControls() {
+
+function worldUnavailable() {
+  document.querySelector(".elsewhere")!.classList.add("unavailable");
   sound = false;
-  document.querySelector<HTMLElement>(".machine-tools")!.hidden = true;
-  document.querySelector<HTMLElement>(".object-note")!.hidden = true;
+  $("world").classList.add("lost");
+  $("world").dataset.error =
+    "The little world needs WebGL. Every discovery is still in the field guide. Pick a passport stamp to explore.";
 }
-$("machine").addEventListener("webglcontextlost", hideSculptureControls, true);
-select(0);
+$("world").addEventListener("webglcontextlost", worldUnavailable, true);
+updateTicket();
 try {
-  machine = createMachine($("machine"), () =>
-    openCatalog("projects", selected),
+  world = createWorld(
+    $("world"),
+    [...document.querySelectorAll<HTMLElement>(".place-label")],
+    { visit, message, rideEnd: syncRide },
   );
   syncMotion();
 } catch {
-  $("machine").classList.add("lost");
-  $("machine").setAttribute(
-    "data-error",
-    "The sculpture needs WebGL. Every project is still available in the exhibition catalog.",
-  );
-  hideSculptureControls();
+  worldUnavailable();
 }
 function followHash() {
   const hash = location.hash.slice(1),
@@ -362,8 +459,9 @@ window.addEventListener(
   "pagehide",
   (e) => {
     if (!e.persisted) {
-      machine?.dispose();
+      world?.dispose();
       void ctx?.close();
+      clearTimeout(toastTimer);
     }
   },
   { once: true },
