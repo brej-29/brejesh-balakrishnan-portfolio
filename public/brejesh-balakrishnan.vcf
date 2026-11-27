@@ -1,0 +1,12 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Brejesh Balakrishnan
+N:Balakrishnan;Brejesh;;;
+TITLE:AI Engineer
+EMAIL;TYPE=INTERNET:brejesh.bala@gmail.com
+ADR;TYPE=WORK:;;;Bengaluru;;;India
+URL:https://www.linkedin.com/in/brejesh-balakrishnan-7855051b9/
+URL:https://github.com/brej-29
+URL:https://huggingface.co/BrejBala
+URL:https://share.streamlit.io/user/brej-29
+END:VCARD
