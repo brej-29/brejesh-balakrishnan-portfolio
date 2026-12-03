@@ -1,6 +1,6 @@
 # Elsewhere
 
-A tiny floating world by Brejesh Balakrishnan. Seven islands, a toy railway, a postmaster, a striped balloon and fifteen real experiments. This is an experimental site, separate from the current portfolio.
+An interactive 3D sky observatory by Brejesh Balakrishnan (AI Engineer at Cloud202). Seven floating islands, a brass astrolabe, a pilotable airship, four celestial sky moods including GLSL Aurora Borealis, five interactive mini-labs, twelve measured signals, and fifteen real AI and engineering projects (published misses included).
 
 ## Run
 
@@ -9,36 +9,20 @@ npm ci
 npm run dev
 ```
 
-Vite serves at http://localhost:5178. Build with `npm run build`; preview the production build with `npm run preview`.
+Vite serves at http://localhost:5178. Build static assets for Cloudflare Pages with `npm run build`; preview the production build with `npm run preview`.
 
-## Take the long way round
+## Explore & Play
 
-- Drag to orbit the world. Scroll over the scene to zoom. Reset the view with the compass button or H.
-- Pick an island label, a building, or a passport stamp. The first five places hold three projects each; the Journey Station holds six career stops and the Medal Observatory holds ten credentials. Enter a close-up island and open its paper objects. Back to the map (or Escape) returns you to the archipelago.
-- Visit all seven places to complete the passport. A visitor arrives from the sky. Stamps last for the current page session, with no tracking or storage.
-- Take a 38-second balloon tour, land early, or drag to take over. Plant flowers, meet Pip, click the train, and find the postbox.
-- Switch between afternoon and evening. Lanterns light up and stars appear. Chimes are opt-in.
-- The field guide contains all projects, evidence, source links, career history, credentials, education, skills, resume and contact. No game progression is required. Escape closes it and restores focus.
-- Deep links such as `/#proj-toolcall-guard` open the requested note directly.
+- **Immediate living arrival**: Drag with snappy inertia to orbit, scroll or pinch to zoom, and press `H` or `Escape` to reset the view.
+- **Pilot the airship**: Click **Fly airship** for a banking 24-second scenic tour, or press `WASD` anytime to steer the Sky-Cruiser freely, `Space` for burner boost, and `F` to parachute flower seed pods onto islands below. Skimming past an island stamps your passport in mid-air.
+- **Four celestial skies**: Switch between **Sunlit**, **Sunset**, **Evening**, and **Aurora** (or press `M`), and launch golden **Meteors** across the observatory sky.
+- **Step inside any island**: Zoom onto an island while keeping the surrounding archipelago alive, trigger its 3D kinetic contraption, and test interactive client-side benchmark labs alongside project notes.
+- **Quick Jump (`Ctrl+K` or `/`)**: Teleport straight to any island, project dossier, sky mood, or the Calling Card.
+- **Field Guide & Evidence Ledger**: Browse all 15 projects, filter by island, inspect the **Evidence & misses** tab (12 measured signals + 5 published misses), career history, 10 credentials, 63 skills, resume PDF, and downloadable vCard.
 
-The landscape is an imaginary setting, not a visualization of benchmark results. Movement is animated and eased rather than a rigid-body simulation. Reduced-motion preferences stop ambient movement and disable the camera tour. Motion also pauses while the field guide is open or the tab is hidden. Without WebGL, the guide and passport still expose every project. Very short viewports can scroll to the controls.
+## Content Integrity
 
-## Content
-
-`content.updated.xlsx` is the structured source. `Brejesh_Portfolio_Brief.md` supplies editorial rules and resolves known differences in `resume.pdf`. All 15 projects, six career entries, ten credentials and 63 skills remain intact. The supplied resume is served from `public/resume.pdf` unchanged. Its SafetyOps corpus sentence needs an owner revision; the website uses the corrected workbook wording.
-
-On Windows, run `npm run generate:content` after editing the workbook. The dependency-free PowerShell importer writes `src/content/exhibition.json`. Commit the generated JSON so builds elsewhere do not need PowerShell or Excel.
-
-## Architecture
-
-- `src/main.ts`: the travel interface, passport progression, field guide, deep links and optional synthesized chimes.
-- `src/exhibition/world.ts`: procedural Three.js geometry, lighting, scenery batching, raycast interactions, camera motion, flowers, train and the completion surprise.
-- `src/exhibition/places.ts`: the seven destinations and their project assignments.
-- `src/styles/world.css`: sky, labels, passport, ticket, day/evening states and responsive world layout.
-- `src/styles/exhibition.css`: shared primitives and the readable paper field guide.
-- `src/content/exhibition.json`: imported workbook records.
-
-No external models, runtime API calls, paid services, telemetry or externally hosted fonts. Static meshes are batched by material; pixel ratio is capped. Dynamically created flowers are capped at 32. Resources are disposed on page exit.
+`content.updated.xlsx` is the structured source, imported into `src/content/exhibition.json` via `npm run generate:content`. Editorial rules follow `Brejesh_Portfolio_Brief.md`: AI Engineer positioning, first-person plain language, zero em dashes, pre-registered thresholds and misses preserved, and zero runtime API calls or external telemetry.
 
 ## Verification
 
@@ -47,14 +31,4 @@ npm run build
 npm test
 ```
 
-Eight Playwright tests exercise passport progression, world controls, drag and flight, all project notes, search, career, credentials, keyboard focus, links, reduced motion, WebGL loss, unavailable WebGL, and responsive layouts. Captures are written to `test-results/elsewhere/` at desktop, laptop, tablet and two phone sizes. Tests use installed Microsoft Edge; set `PW_CHANNEL=chrome` for Chrome.
-
-Work stays on `experiment/kinetic-observatory`. Nothing has been deployed or merged to main. The prior mechanical exhibition remains in commit `190d24a`.
-
-## Static hosting readiness
-
-The existing Vite build contract is unchanged: build with `npm ci && npm run build`, publish `dist`. The app uses no server-side code, Workers bindings, database, runtime secrets or paid APIs. All geometry is procedural; fonts, resume and contact card are served as static files. No deployment configuration or production site was changed.
-
-The startup guide can be reopened with **How to wander**; direct project links bypass it. **Calling card** opens the contact view and downloads a standard vCard that can be imported into a phone's contacts. The card uses the supplied email and social URLs, with no invented phone number.
-
-Phone rendering caps pixel density at 1.25 and disables antialiasing and dynamic shadow maps. Desktop retains shadows at a 1.6 pixel-density cap. Island notes scroll horizontally with native touch scrolling. Animation pauses when a dialog is open or the page is hidden. Reduced motion is respected. Browser touch emulation is tested; physical-device frame rates depend on the handset and have not been measured.
+Playwright exercises all seven islands, 3D contraptions, interactive mini-labs, four sky moods, WASD airship piloting, scenic flight, flower planting, command palette, all 15 dossiers, the Evidence & Misses ledger, zero em-dash compliance, reduced motion, WebGL fallback, and responsive layouts across desktop, laptop, tablet, and mobile viewports.
