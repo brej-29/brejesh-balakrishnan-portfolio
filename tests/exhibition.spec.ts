@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 
-test("seven islands, contraptions, 4 sky moods and sky whale form a complete playable observatory", async ({
+test("seven islands frame landmarks quietly without popup walls and complete the passport", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -9,56 +9,64 @@ test("seven islands, contraptions, 4 sky moods and sky whale form a complete pla
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
 
-  // World starts immediately alive without a blocking modal!
+  // Calm arrival: no modal, no toast, full-bleed canvas
   await expect(page.locator("#welcome")).not.toBeVisible();
+  await expect(page.locator("#toast")).not.toHaveClass(/show/);
   await expect(page.locator("#world canvas")).toBeVisible();
-  await expect(page.locator("#world")).not.toHaveClass(/lost/);
   await expect(page.locator("#stamp-count")).toHaveText("0 / 7");
 
+  // Selecting an island frames it with a compact single-line capsule, NOT a reading panel or toast
   for (let i = 0; i < 5; i++) {
-    await page.locator(`[data-stamp="${i}"]`).click();
+    await page.locator(`[data-place="${i}"]`).click();
     await expect(page.locator("#stamp-count")).toHaveText(`${i + 1} / 7`);
-    await expect(page.locator(`[data-stamp="${i}"]`)).toHaveClass(/stamped/);
-    await expect(page.locator(".room-object")).toHaveCount(3);
-    // Test interactive lab drawer on Watchtower
+    await expect(page.locator("#toast")).not.toHaveClass(/show/);
+    await expect(page.locator("#island-bar")).toBeVisible();
+    await expect(page.locator("#island-primary")).toHaveText("Projects (3)");
+    await expect(page.locator("#island-lab")).toBeVisible();
+
     if (i === 0) {
       await page.locator("#room-contraption").click();
-      await page.locator("#room-lab-toggle").click();
-      await expect(page.locator("#room-lab-drawer .mini-lab")).toBeVisible();
-      await page.locator("#room-lab-drawer .lab-tab").nth(1).click();
+      await expect(page.locator("#toast")).not.toHaveClass(/show/);
+      await page.locator("#island-primary").click();
+      await expect(page.locator("#catalog")).toBeVisible();
+      await expect(page.locator(".project-row")).toHaveCount(3);
+      await page.keyboard.press("Escape");
     }
-    await page.locator(".room-object").nth(2).click();
-    await expect(page.locator(".evidence li").first()).toBeVisible();
-    await page.keyboard.press("Escape");
     await page.locator("#leave-island").click();
   }
-  for (const i of [5, 6]) {
-    await page.locator(`[data-stamp="${i}"]`).click();
-    await expect(page.locator(".room-object")).toHaveCount(i === 5 ? 6 : 10);
-    await page.locator(".room-object").first().click();
-    await expect(
-      page.locator(i === 5 ? ".history-entry" : ".credential"),
-    ).toHaveCount(i === 5 ? 6 : 10);
-    await page.keyboard.press("Escape");
-    await page.locator("#leave-island").click();
-  }
-  await expect(page.locator("#passport-note")).toHaveText(
-    "Officially, wonderfully lost.",
-  );
-  await expect(page.locator("#summon-whale")).toBeVisible();
 
-  // Test all 4 celestial sky moods
+  // Journey Station -> Career (6), Medal Observatory -> Credentials (10)
+  await page.locator('[data-place="5"]').click();
+  await expect(page.locator("#island-primary")).toHaveText("Career (6)");
+  await page.locator("#island-primary").click();
+  await expect(page.locator(".history-entry")).toHaveCount(6);
+  await page.keyboard.press("Escape");
+  await page.locator("#leave-island").click();
+
+  await page.locator('[data-place="6"]').click();
+  await expect(page.locator("#island-primary")).toHaveText("Credentials (10)");
+  await page.locator("#island-primary").click();
+  await expect(page.locator(".credential")).toHaveCount(10);
+  await page.keyboard.press("Escape");
+  await page.locator("#leave-island").click();
+
+  await expect(page.locator("#stamp-count")).toHaveText("7 / 7");
+  await expect(page.locator("#open-passport")).toHaveClass(/complete/);
+
+  // 4 sky moods switch quietly without toast popups
   for (const mood of ["sunset", "evening", "aurora", "day"] as const) {
     await page.locator(`[data-mood="${mood}"]`).click();
     await expect(page.locator(".elsewhere")).toHaveClass(
       new RegExp(`mood-${mood}`),
     );
+    await expect(page.locator("#toast")).not.toHaveClass(/show/);
   }
 
+  // Diegetic planting without toast or bloom badge
   await page.locator("#plant").click();
-  await expect(page.locator("#toast")).toContainText("Keep planting");
-  await page.locator("#meteors").click();
-  await expect(page.locator("#toast")).toContainText("meteors");
+  await expect(page.locator("#world")).toHaveAttribute("data-flowers", "1");
+  await expect(page.locator("#toast")).not.toHaveClass(/show/);
+
   await page.locator("#sound").click();
   await expect(page.locator("#sound")).toHaveAttribute("aria-pressed", "true");
   await page.locator("#sound").click();
@@ -81,7 +89,7 @@ test("dragging, scenic airship tour, and WASD live piloting move the world clean
   await page.waitForTimeout(350);
   expect(await label.getAttribute("style")).not.toBe(before);
 
-  // Test WASD live manual airship piloting
+  // WASD live manual airship piloting
   await page.keyboard.down("w");
   await page.waitForTimeout(450);
   await page.keyboard.up("w");
@@ -89,12 +97,11 @@ test("dragging, scenic airship tour, and WASD live piloting move the world clean
     "data-flight",
     "piloting",
   );
-  await expect(page.locator("#flight-hud")).toBeVisible();
+  await expect(page.locator("#flight-inline")).toBeVisible();
   await page.locator("#hud-boost").click();
   await page.locator("#home").click();
   await expect(page.locator("#ride")).toHaveAttribute("aria-pressed", "false");
 
-  // Test scenic tour button & motion pause
   await page.locator("#ride").click();
   const flight = await label.getAttribute("style");
   await page.waitForTimeout(800);
@@ -104,22 +111,21 @@ test("dragging, scenic airship tour, and WASD live piloting move the world clean
   await expect(page.locator("#motion")).toHaveAccessibleName("Resume motion");
 });
 
-test("field guide, evidence ledger, command palette and zero em-dash policy hold", async ({
+test("reading in the field guide stays decoupled from 3D world state and preserves labs & evidence", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
 
-  // Quick-jump command palette via Ctrl+K
+  // Opening a project via Ctrl+K must NOT stamp passport or enter an island behind the dialog
   await page.keyboard.press("Control+k");
   await expect(page.locator("#palette")).toBeVisible();
   await page.locator("#palette-input").fill("Mozhi");
-  await expect(page.locator(".palette-item").first()).toContainText("Mozhi");
   await page.keyboard.press("Enter");
   await expect(page.locator(".dossier h2")).toHaveText("Mozhi");
-  await expect(page.locator(".dossier .mini-lab")).toBeVisible();
+  await expect(page.locator("#stamp-count")).toHaveText("0 / 7");
+  await expect(page.locator("#world")).toHaveAttribute("data-destination", "map");
 
-  // Check zero em dashes in visible dossier & evidence copy
   const checkNoEmDashes = async () => {
     const text = await page.locator("body").innerText();
     expect(text).not.toContain("—");
@@ -127,27 +133,32 @@ test("field guide, evidence ledger, command palette and zero em-dash policy hold
   };
   await checkNoEmDashes();
 
-  await page.locator("#back").click();
+  // Dedicated Labs tab with progressive disclosure & focus retention
+  await page.locator("#dossier-open-lab").click();
+  await expect(page.locator("#dedicated-lab-mount .mini-lab")).toBeVisible();
+  await page.locator(".lab-tab").nth(1).click();
+  await expect(page.locator(".lab-tab").nth(1)).toBeFocused();
+  await page.locator(".lab-compare summary").click();
+  await expect(page.locator(".lab-row").first()).toBeVisible();
+
+  // Explicit Visit in 3D preserves focus on island title rather than restoring dialog opener
+  await page.locator("#lab-visit-3d").click();
+  await expect(page.locator("#catalog")).not.toBeVisible();
+  await expect(page.locator("#room-title")).toBeFocused();
+  await page.locator("#leave-island").click();
+  await page.locator("#open-catalog").click();
+
+  await page.locator('[data-tab="projects"]').click();
   await expect(page.locator(".project-row")).toHaveCount(15);
   await page.locator("#search").fill("zzz-no-match");
   await expect(page.locator(".empty")).toBeVisible();
   await page.locator("#search").fill("Toolcall Guard");
   await expect(page.locator(".project-row")).toHaveCount(1);
-  await page.locator(".project-row").click();
-  await expect(page.locator(".dossier h2")).toHaveText("Toolcall Guard");
 
-  // Evidence & Misses Ledger tab
   await page.locator('[data-tab="evidence"]').click();
   await expect(page.locator(".stat-card")).toHaveCount(12);
   await expect(page.locator(".miss-card")).toHaveCount(5);
   await checkNoEmDashes();
-
-  await page.locator('[data-tab="experience"]').click();
-  await expect(page.locator(".history-entry")).toHaveCount(6);
-  await expect(page.locator("#catalog-content")).toContainText("Cloud202");
-
-  await page.locator('[data-tab="credentials"]').click();
-  await expect(page.locator(".credential")).toHaveCount(10);
 
   await page.locator('[data-tab="about"]').click();
   await expect(page.locator("#catalog-content")).toContainText("8.54/10");
@@ -161,7 +172,7 @@ test("field guide, evidence ledger, command palette and zero em-dash policy hold
   expect((await page.request.get("/resume.pdf")).status()).toBe(200);
 });
 
-test("desktop, laptop, tablet and phone retain crisp layouts and capture showcase visuals", async ({
+test("desktop, laptop, tablet and phone retain calm, uncluttered layouts and capture visuals", async ({
   page,
 }) => {
   test.setTimeout(75000);
@@ -177,18 +188,13 @@ test("desktop, laptop, tablet and phone retain crisp layouts and capture showcas
     await page.goto("/");
     await page.waitForTimeout(650);
     await page.locator("#motion").click();
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(200);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    for (const selector of [
-      "#open-catalog",
-      "#ride",
-      "#plant",
-      "#home",
-    ]) {
+    for (const selector of ["#open-catalog", "#ride", "#open-passport"]) {
       await expect(page.locator(selector)).toBeInViewport();
     }
     await page.screenshot({ path: `test-results/elsewhere/${name}.png` });
@@ -206,34 +212,29 @@ test("desktop, laptop, tablet and phone retain crisp layouts and capture showcas
         path: `test-results/elsewhere/desktop-aurora.png`,
       });
 
-      await page.locator('[data-mood="evening"]').click();
-      await page.waitForTimeout(900);
-      await page.screenshot({
-        path: `test-results/elsewhere/desktop-evening.png`,
-      });
-
       await page.locator('[data-mood="day"]').click();
       await page.waitForTimeout(400);
     }
 
-    await page.locator('[data-stamp="0"]').click();
+    await page.locator('[data-place="0"]').click();
     await expect(page.locator("#room-title")).toHaveText("The Watchtower");
     await expect(page.locator("#leave-island")).toBeInViewport();
-    if (name === "desktop") {
-      await page.locator("#room-lab-toggle").click();
-      await page.waitForTimeout(500);
-      await page.screenshot({
-        path: `test-results/elsewhere/desktop-lab.png`,
-      });
-      await page.locator("#room-lab-toggle").click();
-    }
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(650);
     await page.screenshot({
       path: `test-results/elsewhere/${name}-interior.png`,
     });
 
-    await page.locator(".room-object").first().click();
-    await expect(page.locator('[data-tab="contact"]')).toBeInViewport();
+    if (name === "desktop") {
+      await page.locator("#island-lab").click();
+      await page.waitForTimeout(300);
+      await page.screenshot({
+        path: `test-results/elsewhere/desktop-lab.png`,
+      });
+      await page.keyboard.press("Escape");
+    }
+
+    await page.locator("#island-primary").click();
+    await page.locator(".project-row").first().click();
     await expect(page.locator("#close")).toBeInViewport();
     expect(
       await page
@@ -241,14 +242,6 @@ test("desktop, laptop, tablet and phone retain crisp layouts and capture showcas
         .evaluate((e) => e.scrollWidth <= e.clientWidth),
     ).toBe(true);
     await page.screenshot({ path: `test-results/elsewhere/${name}-notes.png` });
-
-    if (name === "desktop") {
-      await page.locator('[data-tab="evidence"]').click();
-      await page.waitForTimeout(250);
-      await page.screenshot({
-        path: `test-results/elsewhere/desktop-evidence.png`,
-      });
-    }
   }
 });
 
@@ -258,9 +251,14 @@ test("reduced motion and WebGL loss retain every discovery", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("#motion")).toHaveAccessibleName("Resume motion");
+  // Pressing Fly from an island under reduced motion keeps the island bar intact!
+  await page.locator('[data-place="0"]').click();
+  await expect(page.locator("#island-bar")).toBeVisible();
   await page.locator("#ride").click();
   await expect(page.locator("#ride")).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator("#toast")).toContainText("reduced motion");
+  await expect(page.locator("#island-bar")).toBeVisible();
+  await expect(page.locator("#toast")).toContainText("Reduced motion");
+
   await page.evaluate(() =>
     document
       .querySelector("canvas")!
@@ -269,9 +267,9 @@ test("reduced motion and WebGL loss retain every discovery", async ({
       ),
   );
   await expect(page.locator(".elsewhere")).toHaveClass(/unavailable/);
-  await expect(page.locator("#ride")).toBeHidden();
-  await page.locator('[data-stamp="2"]').click();
-  await page.locator(".room-object").first().click();
+  await page.locator('[data-fallback-place="2"]').click();
+  await page.locator("#island-primary").click();
+  await page.locator(".project-row").first().click();
   await expect(page.locator(".dossier h2")).toHaveText("Toonforge");
 
   await page.addInitScript(() => {
@@ -283,7 +281,7 @@ test("reduced motion and WebGL loss retain every discovery", async ({
   await expect(page.locator(".project-row")).toHaveCount(15);
 });
 
-test("all 15 exhibits expose real dossiers and stable deep links", async ({
+test("all 15 exhibits expose real dossiers and stable deep links without moving the world", async ({
   page,
 }) => {
   await page.goto("/");
@@ -297,9 +295,10 @@ test("all 15 exhibits expose real dossiers and stable deep links", async ({
   await page.goto("/#proj-toolcall-guard");
   await expect(page.locator("#catalog")).toBeVisible();
   await expect(page.locator(".dossier h2")).toHaveText("Toolcall Guard");
+  await expect(page.locator("#stamp-count")).toHaveText("0 / 7");
 });
 
-test("boarding guide, real airship flight, colorful planting and vCard download", async ({
+test("controls dialog, real airship flight, diegetic planting and vCard download", async ({
   page,
 }) => {
   await page.goto("/");
@@ -341,12 +340,11 @@ test("boarding guide, real airship flight, colorful planting and vCard download"
       String(i + 1),
     );
     colors.add(await page.locator("#world").getAttribute("data-flower-color"));
-    await expect(page.locator(".bloom-marker")).toBeVisible();
   }
   expect(colors.size).toBe(6);
 
-  await page.locator("#calling-card").click();
-  await expect(page.locator(".contact h2")).toContainText("Brejesh");
+  await page.locator("#open-catalog").click();
+  await page.locator('[data-tab="contact"]').click();
   const downloadEvent = page.waitForEvent("download");
   await page.locator(".download-contact").click();
   expect((await downloadEvent).suggestedFilename()).toBe(
@@ -354,7 +352,7 @@ test("boarding guide, real airship flight, colorful planting and vCard download"
   );
 });
 
-test("touch visitors can enter, swipe discoveries and return", async ({
+test("touch visitors can select an island, open its filtered projects and return", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -365,10 +363,10 @@ test("touch visitors can enter, swipe discoveries and return", async ({
   });
   const page = await context.newPage();
   await page.goto(process.env.PW_BASE_URL || "http://127.0.0.1:5178/");
-  await page.locator('[data-stamp="0"]').tap();
+  await page.locator('[data-place="0"]').tap();
   await expect(page.locator("#world")).toHaveAttribute("data-destination", "0");
-  await page.locator(".room-object").nth(2).scrollIntoViewIfNeeded();
-  await page.locator(".room-object").nth(2).tap();
+  await page.locator("#island-primary").tap();
+  await page.locator(".project-row").nth(2).tap();
   await expect(page.locator(".dossier h2")).toHaveText("SafetyOps Copilot");
   await page.locator("#close").tap();
   await page.locator("#leave-island").tap();

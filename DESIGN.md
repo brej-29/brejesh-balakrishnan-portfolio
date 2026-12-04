@@ -1,33 +1,14 @@
-# Elsewhere: Kinetic Sky-Observatory Archipelago
+# Elsewhere: Living Multi-Biome Sky World
 
-An interactive 3D floating observatory for Brejesh Balakrishnan (AI Engineer, Agentic AI and Evaluation). Real benchmarks, interactive mini-labs, and published misses sit inside a fast, playful sky world.
+An interactive, spread-out 3D sky world for Brejesh Balakrishnan (AI Engineer, Agentic AI and Evaluation). Real benchmarks, progressive-disclosure interactive labs, and published misses live inside an asymmetrical archipelago of eight distinct biomes with zero popup clutter.
 
-## Aesthetic & World Architecture
+## Aesthetic & Game-UX Principles
 
-A handcrafted floating archipelago anchored above a counter-rotating brass astrolabe and drifting cloud-sea. Parabolic arched suspension bridges with golden signal pulses connect the central Post Office and steam railway to seven themed islands:
-
-1. **The Watchtower**: Striped coastal lighthouse with Fresnel gallery, sweeping beam, and a pulse-triggered wireframe Guardrail Shield Dome.
-2. **The Paper Library**: Monumental volumes, rolling wooden ladder, reading desk, and orbiting parchment scrolls.
-3. **The Dream Studio**: Proscenium miniature theatre, chasing marquee bulbs, checkered chess plaza, and leaping brass Knight.
-4. **The Forecast Garden**: Crystal conservatory, brass sun-path arc, spinning anemometer, and fluttering butterflies.
-5. **The Number Mill**: Windmill sails, interlocking brass facade gears, waterfall wheel, and silos.
-6. **The Journey Station**: Sky-railway canopy, brass station clock, animated semaphore signal, and vintage trunks.
-7. **The Medal Observatory**: Copper-lilac dome, brass refractor telescope, and twin-ring armillary sphere.
+1. **Spread-Out Multi-Biome Geography (Zero Circular Symmetry)**: Instead of uniform discs or radial spokes, eight bespoke geological landforms sit across varied elevations and regions: a weeping-willow river valley, hexagonal basalt sea-cliffs with spruce and coastal gulls, stepped autumn sandstone terraces with ginkgos and scholar owls, a sunken sakura coral lagoon with swimming koi, stepped tropical waterfall terraces with bamboo and hummingbirds, a stratified red-rock canyon mesa with saguaro cacti and soaring hawks, a granite highland birch pass with an antlered stag, and a snow-crowned crystal peak with an alpine ibex.
+2. **Varied Inter-Island Routes & Multi-Style Sky-Railway**: Islands connect organically via six distinct architectural crossings (drifting coastal rope bridge, sandstone scholar causeway, vermilion moon-bridge, bamboo reef boardwalk, vine pergola walkway, and an animated brass-cable alpine gondola), alongside a winding inter-island steam railway spanning stone viaduct arches, riveted iron-and-brass trusses, and redwood canyon trestles.
+3. **Asymmetrical HUD & Diegetic Feedback**: Wordmark, dock, and island capsule anchor asymmetrically along opposing corners so the center of the sky remains open. Zero routine toast banners or floating bloom badges interrupt play.
+4. **Deliberate, Decoupled Reading**: Browsing the Field Guide, switching dossiers, or opening deep links never moves the 3D camera or stamps the passport behind the dialog; only an explicit **Visit in 3D** action travels there.
 
 ## Four Celestial Sky Moods
 
-Visitors switch seamlessly between **Sunlit**, **Golden Sunset**, **Starlit Evening**, and **Midnight Aurora Borealis** (powered by a custom GLSL procedural northern-lights curtain shader and shooting-star pool).
-
-## Performance & Rendering Discipline
-
-- High-performance WebGL context with a three-light directional rig and additive radial glow sprites (zero per-pixel dynamic PointLights).
-- Static island, bridge, and cloud meshes batched by material.
-- Cached viewport and label geometry in `ResizeObserver` with `translate3d` updates and once-per-frame bounding-sphere proxy raycasts (zero layout thrashing in `requestAnimationFrame`).
-- Non-blocking arrival: the world moves immediately on load with no modal popup freezing the scene.
-
-## Interactivity
-
-- **Pilotable Sky-Cruiser Airship**: Take the 24-second banking scenic tour or steer freely anytime with `WASD`, `Space` burner boost, and `F` parachute seed drops. Flying past islands stamps the Wanderer's Passport in mid-air.
-- **Island Contraptions & Interactive Mini-Labs**: Every project island pairs a 3D kinetic contraption with an interactive client-side benchmark simulator (Toolcall Guard & GovBench, Compliance abstention gate & Mozhi 2.2 ms router, Kindred & Gambit Realms, Feasible Day & Outside verifiers, Analytics Copilot AST & Churn faithfulness).
-- **Evidence & Published Misses Ledger**: Showcases 12 measured signals and 5 pre-registered targets that missed.
-- **Quick-Jump Command Palette (`Ctrl+K` / `/`)**: Instant teleportation to any island, project, sky mood, or action.
+Visitors switch seamlessly between **Sunlit**, **Golden Sunset**, **Starlit Evening**, and **Midnight Aurora Borealis** (powered by a GLSL northern-lights curtain shader and shooting-star pool).

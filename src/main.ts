@@ -2,7 +2,6 @@ import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./styles/exhibition.css";
 import "./styles/world.css";
-import gsap from "gsap";
 import archive from "./content/exhibition.json";
 import { createWorld } from "./exhibition/world";
 import {
@@ -14,8 +13,8 @@ import {
 import { ElsewhereAudio } from "./exhibition/audio";
 import {
   labForProjectId,
-  mountInteractiveLab,
   renderEvidenceTab,
+  renderLabsTab,
   type LabId,
 } from "./exhibition/labs";
 
@@ -54,40 +53,11 @@ const link = (url: string | null, label: string) =>
     : "";
 
 const MOOD_ORDER: SkyMood[] = ["day", "sunset", "evening", "aurora"];
-const MOOD_META: Record<
-  SkyMood,
-  { label: string; glyph: string; toast: string; nextLabel: string }
-> = {
-  day: {
-    label: "Sunlit",
-    glyph: "☀",
-    toast: "Sunlit afternoon over Elsewhere. Brass astrolabe and sky-bridges gleaming.",
-    nextLabel: "Switch sky to Sunset",
-  },
-  sunset: {
-    label: "Sunset",
-    glyph: "◐",
-    toast: "Golden dusk settles across the archipelago. Long amber shadows and warm brass.",
-    nextLabel: "Switch sky to Evening",
-  },
-  evening: {
-    label: "Evening",
-    glyph: "☾",
-    toast: "Lanterns, lighthouse beacon and golden fireflies are awake.",
-    nextLabel: "Switch sky to Aurora",
-  },
-  aurora: {
-    label: "Aurora",
-    glyph: "✦",
-    toast: "Midnight Aurora Borealis unfurled! Watch for shooting stars above the Observatory.",
-    nextLabel: "Switch sky to Sunlit",
-  },
-};
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 app.innerHTML = `
 <a class="skip" href="#open-catalog">Skip to the projects</a>
-<main class="elsewhere mood-day" aria-label="Elsewhere, an interactive sky observatory by Brejesh Balakrishnan">
+<main class="elsewhere mood-day" aria-label="Elsewhere, an interactive sky world by Brejesh Balakrishnan">
   <div class="sky-atmosphere" aria-hidden="true"></div>
   <div class="sky-sunset-layer" aria-hidden="true"></div>
   <div class="sky-evening-layer" aria-hidden="true"></div>
@@ -96,10 +66,8 @@ app.innerHTML = `
   <div class="sky-stars" aria-hidden="true">${Array.from({ length: 56 }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;top:${(i * 23 + 5) % 72}%;width:${i % 4 === 0 ? 3 : 2}px;height:${i % 4 === 0 ? 3 : 2}px;--twinkle-delay:${((i * 0.37) % 3.6).toFixed(2)}s"></i>`).join("")}</div>
   <div class="sky-grain" aria-hidden="true"></div>
 
-  <div class="world-heading">
-    <p>BREJESH BALAKRISHNAN · KINETIC OBSERVATORY</p>
+  <div class="world-heading" aria-hidden="true">
     <h1>elsewhere<span>.</span></h1>
-    <span class="welcome-line">AI agents, guardrails &amp; pre-registered evaluations.</span>
   </div>
 
   <button class="maker-mark" id="about" aria-label="About Brejesh Balakrishnan">
@@ -110,163 +78,101 @@ app.innerHTML = `
     </span>
   </button>
 
-  <div class="sky-switcher" role="group" aria-label="Atmosphere mood">
-    <button type="button" data-mood="day" aria-pressed="true" title="Sunlit afternoon">☀<span>Sunlit</span></button>
-    <button type="button" data-mood="sunset" aria-pressed="false" title="Golden sunset">◐<span>Sunset</span></button>
-    <button type="button" data-mood="evening" aria-pressed="false" title="Starlit evening">☾<span>Evening</span></button>
-    <button type="button" data-mood="aurora" aria-pressed="false" title="Midnight Aurora Borealis">✦<span>Aurora</span></button>
-  </div>
-
   <div class="top-right-dock">
-    <button id="open-palette" class="finder-pill" aria-label="Quick jump palette (Ctrl+K)" title="Quick jump to any island, project or sky mode (Ctrl+K)">
+    <button id="open-palette" class="icon-pill" aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)">
       ${icon("search")}
-      <span>Explore</span>
-      <kbd>⌘K</kbd>
     </button>
     <button id="open-catalog" class="guide-button">
       ${icon("book")}
-      <span>Field guide<small>15 projects, ledger &amp; bio</small></span>
-      ${icon("out")}
+      <span>Field guide</span>
     </button>
   </div>
 
-  <div class="world-extras">
-    <button id="open-ledger" class="ledger-pill">✦ Evidence &amp; misses</button>
-    <button id="instructions">How to wander</button>
-    <button id="calling-card">Calling card ↗</button>
-  </div>
+  <div id="world" data-destination="map" data-flight="docked" aria-label="Interactive 3D multi-biome sky world. Drag to orbit, Shift-drag or right-drag to pan, scroll to zoom, click ground to plant blooms, or click the airship to fly."></div>
 
-  <div id="flight-hud" class="flight-hud" aria-live="polite" hidden>
-    <span class="flight-dot" aria-hidden="true"></span>
-    <span class="flight-label"><em id="flight-mode-tag">SCENIC TOUR</em> · OVER <strong id="flight-over">The Watchtower</strong></span>
-    <span class="flight-track" aria-hidden="true"><i id="flight-fill"></i></span>
-    <div class="flight-controls">
-      <button type="button" id="hud-boost" title="Burner boost (Space)">🔥 Boost</button>
-      <button type="button" id="hud-seed" title="Drop flower seed pod (F)">✿ Drop seed</button>
-      <button type="button" id="hud-land-here" title="Visit island below">Step in ↗</button>
-    </div>
-  </div>
-
-  <div id="world" data-destination="map" data-flight="docked" aria-label="Interactive 3D floating archipelago. Drag to orbit, scroll to zoom, or press WASD to fly the airship."></div>
-
-  <div class="place-labels" aria-label="Places in Elsewhere">
+  <div class="place-labels" aria-label="Islands in Elsewhere">
     ${places
       .map(
         (p, i) =>
-          `<button class="place-label" data-place="${i}" aria-label="Visit ${p.name}" style="--place-color:${p.color}"><span class="label-number">0${i + 1}</span><span class="label-text">${esc(p.name)}</span><span class="label-check" aria-hidden="true">✓</span><span class="label-arrow" aria-hidden="true">↗</span></button>`,
+          `<button class="place-label" data-place="${i}" aria-label="Visit ${p.name}: ${p.subtitle}" style="--place-color:${p.color}"><span class="pin-dot"><span class="pin-glyph" aria-hidden="true">${p.glyph}</span></span><span class="label-text">${esc(p.name)}</span></button>`,
       )
       .join("")}
   </div>
 
-  <div class="travel-note" aria-hidden="true">
-    <span class="tiny-star">✳</span>
-    <p>Drag to orbit · Scroll to zoom<br>Press <strong>WASD</strong> to fly the airship<br>Click grass to grow blooms</p>
-  </div>
+  <section id="island-bar" class="island-bar" aria-labelledby="room-title" hidden>
+    <div class="island-bar-title">
+      <span id="room-emblem" class="island-bar-glyph" aria-hidden="true">✦</span>
+      <div>
+        <h2 id="room-title" tabindex="-1"></h2>
+        <span id="room-sub"></span>
+      </div>
+    </div>
+    <div class="island-bar-actions">
+      <button type="button" id="island-primary" class="bar-primary">Projects (3)</button>
+      <button type="button" id="island-lab" class="bar-secondary" hidden>Try lab</button>
+      <button type="button" id="room-contraption" class="bar-icon" aria-label="Trigger island contraption" title="Trigger island contraption">${icon("spark")}</button>
+      <button type="button" id="leave-island" class="bar-secondary" aria-label="Back to full map">← Map</button>
+    </div>
+  </section>
 
-  <div class="world-tools" aria-label="Play with the world">
-    <button id="ride" aria-pressed="false" title="Fly the striped airship (or press WASD)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 4-4 8-4 8h-4S6 12 6 8Z M9 3c-2 5 1 13 1 13m5-13c2 5-1 13-1 13m-4 2h4v4h-4z"/></svg>
-      <span>Fly airship</span>
+  <div class="world-dock" role="toolbar" aria-label="World controls">
+    <div class="dock-skies" role="group" aria-label="Sky mood">
+      <button type="button" data-mood="day" aria-pressed="true" aria-label="Sunlit sky" title="Sunlit sky">☀</button>
+      <button type="button" data-mood="sunset" aria-pressed="false" aria-label="Golden sunset" title="Golden sunset">◐</button>
+      <button type="button" data-mood="evening" aria-pressed="false" aria-label="Starlit evening" title="Starlit evening">☾</button>
+      <button type="button" data-mood="aurora" aria-pressed="false" aria-label="Aurora Borealis" title="Aurora Borealis">✦</button>
+    </div>
+    <button type="button" id="mobile-sky" class="dock-icon mobile-sky-btn" aria-label="Cycle sky mood (currently Sunlit)" title="Cycle sky mood">☀</button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button id="ride" class="dock-pill" aria-pressed="false" title="Fly the airship (or press WASD)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 4-4 8-4 8h-4S6 12 6 8Z M9 3c-2 5 1 13 1 13m5-13c2 5-1 13-1 13m-4 2h4v4h-4z"/></svg>
+      <span>Fly</span>
     </button>
-    <button id="plant" title="Plant a flower on the grass">✿<span>Plant joy</span></button>
-    <button id="meteors" title="Launch shooting stars across the sky">☄<span>Meteors</span></button>
-    <button id="daylight" class="sr-only-desktop" aria-pressed="false" aria-label="Make it evening">☾<span>Evening</span></button>
-    <button id="home" aria-label="Reset world view" title="Reset world view (H)">⌖</button>
-  </div>
-
-  <aside class="passport" aria-label="Your travel passport">
-    <div class="passport-head">
-      <span>THE WANDERER'S PASSPORT</span>
+    <div id="flight-inline" class="flight-inline" hidden>
+      <button type="button" id="hud-boost" class="dock-chip" title="Burner boost (Space)">Boost</button>
+      <button type="button" id="hud-seed" class="dock-chip" title="Drop flower seed (F)">Drop seed</button>
+    </div>
+    <button id="plant" class="dock-icon" aria-label="Plant a flower" title="Plant a flower">✿</button>
+    <button id="open-passport" class="dock-pill passport-trigger" aria-label="Open Wanderer's Passport (0 of 7 stamps)" title="Wanderer's Passport">
+      <span aria-hidden="true">✦</span>
       <span id="stamp-count">0 / 7</span>
-    </div>
-    <div class="passport-bar" aria-hidden="true"><i id="stamp-progress"></i></div>
-    <div class="stamps">
-      ${places
-        .map(
-          (p, i) =>
-            `<button data-stamp="${i}" aria-label="Visit ${p.name}" title="${p.name} · ${p.subtitle}" style="--place-color:${p.color}"><span>${p.glyph}</span><small>0${i + 1}</small></button>`,
-        )
-        .join("")}
-    </div>
-    <div class="passport-foot">
-      <p id="passport-note">Seven islands. Collect all stamps for a visitor.</p>
-      <button type="button" id="summon-whale" class="whale-btn" hidden title="Summon the Sky Whale again">🐋 Whale</button>
-    </div>
-    <span class="wax-seal" aria-hidden="true">★</span>
-  </aside>
-
-  <section id="island-room" class="island-room" aria-labelledby="room-title" hidden>
-    <div class="room-heading">
-      <div class="room-identity">
-        <span id="room-emblem" class="room-emblem" aria-hidden="true">✦</span>
-        <div>
-          <span id="room-kind">YOU ARE HERE</span>
-          <h2 id="room-title" tabindex="-1"></h2>
-        </div>
-      </div>
-      <div class="room-actions">
-        <button type="button" id="room-contraption" class="contraption-btn" title="Trigger this island's 3D kinetic contraption">${icon("spark")}<span id="contraption-text">Pulse shield</span></button>
-        <button type="button" id="room-lab-toggle" class="lab-toggle-btn" aria-expanded="false" hidden>🧪 Interactive lab</button>
-        <button id="room-prev" class="room-nav" aria-label="Previous island" title="Previous island">${icon("prev")}</button>
-        <button id="room-next" class="room-nav" aria-label="Next island" title="Next island">${icon("next")}</button>
-        <button id="leave-island">← Map</button>
-      </div>
-    </div>
-    <p id="room-note"></p>
-    <div id="room-lab-drawer" class="room-lab-drawer" hidden></div>
-    <div id="room-objects"></div>
-  </section>
-
-  <section class="postcard" aria-label="Discoveries at this destination">
-    <div class="postcard-top">
-      <span id="place-name">DISCOVERY TICKET</span>
-      <span id="exhibit-number">01 / 15</span>
-    </div>
-    <div id="arrival" aria-live="polite">
-      <p id="place-note">Measured agent, RAG and evaluation builds.</p>
-      <button id="inspect">
-        <span class="ticket-metric" id="project-metric"></span>
-        <span id="project-title"></span>
-        <span id="project-snippet" class="ticket-snippet"></span>
-        <span class="open-note">Open field note &amp; lab ${icon("out")}</span>
-      </button>
-    </div>
-    <p id="project-line" class="sr-only"></p>
-    <span id="category" class="sr-only"></span>
-    <div class="ticket-bottom">
-      <button id="prev" aria-label="Previous project">${icon("prev")}</button>
-      <div id="local-projects" aria-label="Projects at this place"></div>
-      <button id="next" aria-label="Next project">${icon("next")}</button>
-    </div>
-  </section>
-
-  <div class="world-footer">
-    <span>IMAGINARY ARCHIPELAGO · MEASURED ENGINEERING</span>
-    <div>
-      <button id="motion" aria-label="Pause motion" aria-pressed="false" title="Pause or resume motion">${icon("pause")}</button>
-      <button id="sound" aria-label="Enable sound" aria-pressed="false" title="Toggle synthesized chimes &amp; wind pad">${icon("soundOff")}</button>
-      <span>Cloud202 · Bengaluru · Open code &amp; published misses.</span>
-    </div>
+    </button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button id="home" class="dock-icon" aria-label="Reset world view" title="Reset world view (H)">⌖</button>
+    <button id="motion" class="dock-icon" aria-label="Pause motion" aria-pressed="false" title="Pause or resume motion">${icon("pause")}</button>
+    <button id="sound" class="dock-icon" aria-label="Enable sound" aria-pressed="false" title="Toggle sound">${icon("soundOff")}</button>
+    <button id="instructions" class="dock-icon" aria-label="Controls help" title="Controls">?</button>
   </div>
+
+  <nav class="fallback-destinations" aria-label="Island destinations">
+    ${places
+      .map(
+        (p, i) =>
+          `<button type="button" data-fallback-place="${i}" style="--place-color:${p.color}"><span>${p.glyph}</span> ${esc(p.name)}</button>`,
+      )
+      .join("")}
+  </nav>
 </main>
 
 <dialog id="catalog" aria-labelledby="catalog-title">
   <div class="catalog-shell">
     <div class="catalog-head">
-      <span class="catalog-mark">ELSEWHERE OBSERVATORY / FIELD GUIDE</span>
-      <button id="close" aria-label="Close catalog">${icon("close")}</button>
+      <span class="catalog-mark">ELSEWHERE / FIELD GUIDE</span>
+      <button id="close" aria-label="Close field guide">${icon("close")}</button>
     </div>
     <div class="catalog-body">
       <aside class="catalog-index">
         <h2 id="catalog-title">Notes from<br>elsewhere.</h2>
-        <p>Real AI engineering.<br>Pass marks &amp; misses included.</p>
-        <div class="tabs" role="group" aria-label="Catalog sections">
-          <button data-tab="projects">The projects <span>15</span></button>
+        <p>AI agents, guardrails &amp; pre-registered evaluations.</p>
+        <div class="tabs" role="group" aria-label="Field guide sections">
+          <button data-tab="projects">Projects <span>15</span></button>
+          <button data-tab="labs">Interactive labs <span>05</span></button>
           <button data-tab="evidence">Evidence &amp; misses <span>12</span></button>
-          <button data-tab="about">The person</button>
-          <button data-tab="experience">The journey <span>06</span></button>
+          <button data-tab="experience">Career <span>06</span></button>
           <button data-tab="credentials">Credentials <span>10</span></button>
-          <button data-tab="contact">Send a note</button>
+          <button data-tab="about">The person</button>
+          <button data-tab="passport">Passport <span id="tab-stamp-count">0/7</span></button>
+          <button data-tab="contact">Contact</button>
         </div>
         <span class="index-footer">Brejesh Balakrishnan<br>AI Engineer · Cloud202</span>
       </aside>
@@ -279,7 +185,7 @@ app.innerHTML = `
   <div class="palette-shell">
     <div class="palette-top">
       ${icon("search")}
-      <input id="palette-input" type="search" placeholder="Jump to an island, project, Aurora sky, airship, resume..." autocomplete="off" aria-labelledby="palette-title" />
+      <input id="palette-input" type="search" placeholder="Jump to an island, project, lab, sky, or contact..." autocomplete="off" aria-labelledby="palette-title" />
       <span id="palette-title" class="sr-only">Quick jump command palette</span>
       <button type="button" id="palette-close" aria-label="Close quick jump">ESC</button>
     </div>
@@ -289,35 +195,31 @@ app.innerHTML = `
 
 <dialog id="welcome" aria-labelledby="welcome-title">
   <div class="welcome-paper">
-    <div class="airmail-band" aria-hidden="true"></div>
-    <div class="welcome-top">
-      <span class="welcome-stamp">✳ ELSEWHERE / OBSERVATORY GUIDE</span>
-      <span class="welcome-meta">07 ISLANDS · 15 FIELD NOTES · 05 LIVE LABS</span>
+    <div class="welcome-head-row">
+      <h2 id="welcome-title">Controls</h2>
+      <button type="button" id="close-welcome" class="icon-close" aria-label="Close controls">${icon("close")}</button>
     </div>
-    <h2 id="welcome-title">A kinetic sky world.<br><em>Measured engineering inside.</em></h2>
-    <p class="welcome-lead">Hi, I'm Brejesh, an AI engineer at Cloud202 working on agent governance and evaluation. Every island here pairs a playable contraption with real benchmarks, source links, and the thresholds that missed.</p>
-    <ol class="welcome-grid">
-      <li><span class="wg-icon" aria-hidden="true">✦</span><div><strong>Step onto any island</strong><span>Zoom in, fire its 3D contraption, and test interactive mini-labs.</span></div></li>
-      <li><span class="wg-icon" aria-hidden="true">◎</span><div><strong>Pilot the airship (WASD)</strong><span>Take the scenic tour or steer freely with WASD, Space boost &amp; F seed drops.</span></div></li>
-      <li><span class="wg-icon" aria-hidden="true">✦</span><div><strong>4 celestial skies</strong><span>Switch smoothly between Sunlit, Sunset, Evening &amp; Aurora Borealis.</span></div></li>
-      <li><span class="wg-icon" aria-hidden="true">▤</span><div><strong>Evidence &amp; misses</strong><span>Inspect 12 measured signals and 5 published misses in the Field Guide.</span></div></li>
-    </ol>
-    <div class="welcome-tear" aria-hidden="true"></div>
+    <ul class="controls-list">
+      <li><strong>Orbit, pan &amp; zoom</strong><span>Drag to orbit, <kbd>Shift</kbd>+drag or right-drag (or arrow keys) to pan, scroll to zoom. Press <kbd>H</kbd> to reset.</span></li>
+      <li><strong>Step onto an island</strong><span>Click any island or pin to frame it, then click the landmark itself to run its contraption.</span></li>
+      <li><strong>Fly the airship</strong><span>Click the balloon (or press <kbd>WASD</kbd>), <kbd>Space</kbd> to boost, <kbd>F</kbd> to drop flower seeds.</span></li>
+      <li><strong>Plant &amp; skies</strong><span>Tap any grass to grow blooms. Press <kbd>M</kbd> to cycle skies, <kbd>Ctrl+K</kbd> to search.</span></li>
+    </ul>
     <div class="welcome-actions">
-      <button id="begin-wandering">Back to the sky world ↗</button>
-      <button id="welcome-guide">Open the Field Guide</button>
+      <button id="begin-wandering">Resume exploring</button>
+      <button id="welcome-guide">Open Field Guide</button>
     </div>
-    <p class="welcome-footnote">Tip: Press Ctrl+K (or /) anytime to teleport anywhere.</p>
   </div>
 </dialog>
-<div id="toast" role="status"></div>`;
+<div id="toast" role="status" aria-live="polite"></div>`;
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 
-let selected = 0;
+let selectedProject = 0;
 let activePlace = -1;
-let nearestFlightPlace = 0;
+let projectFilterPlace = -1;
+let activeLabId: LabId = "guardrail";
 let sound = false;
 let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let skyMood: SkyMood = "day";
@@ -325,12 +227,13 @@ let world: ReturnType<typeof createWorld> | undefined;
 let toastTimer = 0;
 const visited = new Set<number>();
 
-function message(text: string) {
+/** Used strictly for accessibility notices (e.g. reduced-motion flight explanation), never routine actions. */
+function notice(text: string) {
   clearTimeout(toastTimer);
   const toast = $("toast");
   toast.textContent = text;
   toast.classList.add("show");
-  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 4600);
+  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3600);
 }
 
 function syncHoverUI(index: number) {
@@ -339,14 +242,9 @@ function syncHoverUI(index: number) {
     .forEach((el) =>
       el.classList.toggle("is-hovered", +el.dataset.place! === index),
     );
-  document
-    .querySelectorAll<HTMLElement>("[data-stamp]")
-    .forEach((el) =>
-      el.classList.toggle("is-hovered", +el.dataset.stamp! === index),
-    );
 }
 
-function stampPassport(index: number, announceIfFresh = true): boolean {
+function stampPassport(index: number): boolean {
   const fresh = !visited.has(index);
   visited.add(index);
 
@@ -354,164 +252,179 @@ function stampPassport(index: number, announceIfFresh = true): boolean {
     const idx = +b.dataset.place!;
     b.classList.toggle("visited", visited.has(idx));
   });
-  document.querySelectorAll<HTMLElement>("[data-stamp]").forEach((b) => {
-    const idx = +b.dataset.stamp!;
-    b.classList.toggle("stamped", visited.has(idx));
-    b.setAttribute(
-      "aria-label",
-      `${visited.has(idx) ? "Revisit" : "Visit"} ${places[idx].name}`,
-    );
-  });
 
   $("stamp-count").textContent = `${visited.size} / ${places.length}`;
-  $("stamp-progress").style.width = `${(visited.size / places.length) * 100}%`;
-  const completed = visited.size === places.length;
-  document.querySelector(".passport")!.classList.toggle("complete", completed);
-  $("summon-whale").hidden = !completed;
+  $("tab-stamp-count").textContent = `${visited.size}/${places.length}`;
+  $("open-passport").setAttribute(
+    "aria-label",
+    `Open Wanderer's Passport (${visited.size} of ${places.length} stamps)`,
+  );
+  $("open-passport").classList.toggle(
+    "complete",
+    visited.size === places.length,
+  );
 
-  if (fresh && announceIfFresh) {
-    if (completed) {
-      $("passport-note").textContent = "Officially, wonderfully lost.";
-      message(
-        "All 7 stamps collected! Look to the horizon: the Celestial Sky Whale has arrived.",
-      );
+  if (fresh) {
+    $("open-passport").classList.remove("pulse");
+    void $("open-passport").offsetWidth;
+    $("open-passport").classList.add("pulse");
+
+    if (visited.size === places.length) {
       world?.celebrate();
       audio.playCelebration();
     } else {
-      $("passport-note").textContent =
-        `${places.length - visited.size} more ${visited.size === places.length - 1 ? "island" : "islands"} to complete your passport.`;
-      message(`Passport stamped: ${places[index].name}.`);
       audio.playIsland(index, true);
     }
   }
   return fresh;
 }
 
-function visit(index: number, project?: number) {
+function visit(index: number) {
   activePlace = index;
-  const place = places[index];
-  const fresh = stampPassport(index, true);
+  const fresh = stampPassport(index);
   if (!fresh) audio.playIsland(index, false);
 
   document.querySelectorAll<HTMLElement>("[data-place]").forEach((b) => {
     b.setAttribute("aria-pressed", String(+b.dataset.place! === index));
   });
 
-  $("place-name").textContent = place.name;
-  $("place-note").textContent = place.note;
-  document
-    .querySelector<HTMLElement>(".postcard")!
-    .style.setProperty("--ticket-accent", place.color);
-  document.querySelector(".elsewhere")!.classList.add("exploring");
   world?.visit(index);
-
-  selected = project ?? place.projects[0] ?? selected;
-  updateTicket();
-  enterIsland(index);
+  showIslandBar(index);
 }
 
-function updateTicket() {
-  const p = projects[selected];
-  const callout = projectCallouts[p.id];
-  $("project-title").textContent = p.title;
-  $("project-metric").textContent = callout?.metric ?? p.tags.split(";")[0];
-  $("project-snippet").textContent = callout?.detail ?? p.oneLine;
-  $("project-line").textContent = p.oneLine;
-  $("exhibit-number").textContent =
-    `${String(selected + 1).padStart(2, "0")} / 15`;
-  $("category").textContent = p.tags.split(";")[0];
+function showIslandBar(index: number) {
+  const place = places[index];
+  const bar = $("island-bar");
+  bar.hidden = false;
+  bar.style.setProperty("--room-color", place.color);
+  document.querySelector(".elsewhere")!.classList.add("inside-island");
 
-  const ownerPlace = activePlace >= 0 ? activePlace : placeForProject(selected);
-  const local =
-    places[ownerPlace >= 0 && places[ownerPlace].projects.length ? ownerPlace : 0]
-      .projects;
-  $("local-projects").innerHTML = local
-    .map(
-      (n, i) =>
-        `<button data-select="${n}" aria-pressed="${n === selected}" aria-label="Discover ${esc(projects[n].title)}"><span>${String(i + 1).padStart(2, "0")}</span></button>`,
-    )
-    .join("");
-  $("local-projects")
-    .querySelectorAll<HTMLButtonElement>("[data-select]")
-    .forEach((b) => (b.onclick = () => select(+b.dataset.select!)));
+  $("room-emblem").textContent = place.glyph;
+  $("room-title").textContent = place.name;
+  $("room-sub").textContent = place.subtitle;
+  $("room-contraption").setAttribute("aria-label", place.contraptionLabel);
+  $("room-contraption").setAttribute("title", place.contraptionLabel);
+
+  const primary = $<HTMLButtonElement>("island-primary");
+  const labBtn = $<HTMLButtonElement>("island-lab");
+
+  if (index < 5) {
+    primary.textContent = `Projects (${place.projects.length})`;
+    primary.onclick = () => {
+      projectFilterPlace = index;
+      openCatalog("projects");
+    };
+    labBtn.hidden = !place.labId;
+    if (place.labId) {
+      labBtn.onclick = () => {
+        activeLabId = place.labId as LabId;
+        openCatalog("labs");
+      };
+    }
+  } else if (index === 5) {
+    primary.textContent = `Career (${archive.Experience.length})`;
+    primary.onclick = () => openCatalog("experience");
+    labBtn.hidden = true;
+  } else {
+    primary.textContent = `Credentials (${archive.Certificates.length})`;
+    primary.onclick = () => openCatalog("credentials");
+    labBtn.hidden = true;
+  }
+
+  if (!dialog.open) $("room-title").focus({ preventScroll: true });
 }
 
-function select(index: number) {
-  const n = (index + projects.length) % projects.length;
-  visit(placeForProject(n), n);
+function leaveRoom() {
+  $("island-bar").hidden = true;
+  document.querySelector(".elsewhere")!.classList.remove("inside-island");
+  document
+    .querySelectorAll<HTMLElement>("[data-place]")
+    .forEach((b) => b.setAttribute("aria-pressed", "false"));
 }
+
+function leaveIsland() {
+  const prev = activePlace;
+  activePlace = -1;
+  leaveRoom();
+  world?.home();
+  if (prev >= 0) {
+    document
+      .querySelector<HTMLButtonElement>(`[data-place="${prev}"]`)
+      ?.focus();
+  }
+}
+
+$("leave-island").onclick = leaveIsland;
+$("room-contraption").onclick = () => {
+  if (activePlace >= 0) world?.triggerContraption(activePlace);
+};
 
 // =========================================================================
-// SKY MOOD SWITCHER (4 Celestial Moods: Sunlit, Sunset, Evening, Aurora)
+// SKY MOODS
 // =========================================================================
-function applySkyMood(mood: SkyMood, announce = true) {
+const MOOD_GLYPH: Record<SkyMood, { glyph: string; name: string }> = {
+  day: { glyph: "☀", name: "Sunlit" },
+  sunset: { glyph: "◐", name: "Sunset" },
+  evening: { glyph: "☾", name: "Evening" },
+  aurora: { glyph: "✦", name: "Aurora" },
+};
+
+function applySkyMood(mood: SkyMood, playTone = true) {
   skyMood = mood;
   world?.setMood(mood);
   const root = document.querySelector(".elsewhere")!;
-  root.classList.remove("mood-day", "mood-sunset", "mood-evening", "mood-aurora");
+  root.classList.remove(
+    "mood-day",
+    "mood-sunset",
+    "mood-evening",
+    "mood-aurora",
+  );
   root.classList.add(`mood-${mood}`);
-  const isDark = mood === "evening" || mood === "aurora";
-  root.classList.toggle("evening", isDark);
+  root.classList.toggle("evening", mood === "evening" || mood === "aurora");
 
   document
     .querySelectorAll<HTMLButtonElement>("[data-mood]")
     .forEach((btn) =>
       btn.setAttribute("aria-pressed", String(btn.dataset.mood === mood)),
     );
-
-  // Keep #daylight accessible & deterministic for keyboard/screen-reader toggles
-  $("daylight").setAttribute("aria-pressed", String(isDark));
-  $("daylight").setAttribute(
+  $("mobile-sky").textContent = MOOD_GLYPH[mood].glyph;
+  $("mobile-sky").setAttribute(
     "aria-label",
-    isDark ? "Make it afternoon" : "Make it evening",
+    `Cycle sky mood (currently ${MOOD_GLYPH[mood].name})`,
   );
-  $("daylight").innerHTML = `${isDark ? "☀" : "☾"}<span>${isDark ? "Afternoon" : "Evening"}</span>`;
 
-  if (announce) {
-    audio.playMood(mood);
-    message(MOOD_META[mood].toast);
-  }
+  if (playTone) audio.playMood(mood);
 }
 
 document.querySelectorAll<HTMLButtonElement>("[data-mood]").forEach((btn) => {
   btn.onclick = () => applySkyMood(btn.dataset.mood as SkyMood, true);
 });
-
-$("daylight").onclick = () => {
-  const isDark = skyMood === "evening" || skyMood === "aurora";
-  applySkyMood(isDark ? "day" : "evening", true);
-};
-
-$("meteors").onclick = () => {
-  if (skyMood === "day") applySkyMood("aurora", false);
-  world?.summonMeteors();
-  message("Seven golden meteors streaking across the observatory sky!");
-};
-
-$("summon-whale").onclick = () => {
-  world?.celebrate();
-  audio.playCelebration();
-  message("The Celestial Sky Whale glides across the archipelago once more!");
+$("mobile-sky").onclick = () => {
+  const nextMood =
+    MOOD_ORDER[(MOOD_ORDER.indexOf(skyMood) + 1) % MOOD_ORDER.length];
+  applySkyMood(nextMood, true);
 };
 
 // =========================================================================
-// FIELD GUIDE DIALOG & INTERACTIVE TABS
+// FIELD GUIDE DIALOG (Decoupled from 3D camera & passport state!)
 // =========================================================================
 const dialog = $<HTMLDialogElement>("catalog");
 let returnFocus: HTMLElement | null = null;
 
-function openCatalog(tab = "projects", project?: number) {
+function openCatalog(tab = "projects", projectIdx?: number) {
   if (!dialog.open) returnFocus = document.activeElement as HTMLElement;
-  renderTab(tab, project);
+  renderTab(tab, projectIdx);
   if (!dialog.open) dialog.showModal();
   world?.pause(true);
   document.body.classList.add("reading");
   $("catalog-content").scrollTop = 0;
   audio.playPage();
 }
+
 function closeCatalog() {
   dialog.close();
 }
+
 dialog.addEventListener("close", () => {
   world?.pause(false);
   document.body.classList.remove("reading");
@@ -523,12 +436,12 @@ dialog.addEventListener("click", (e) => {
 });
 
 $("close").onclick = closeCatalog;
-$("open-catalog").onclick = () => openCatalog();
-$("open-ledger").onclick = () => openCatalog("evidence");
+$("open-catalog").onclick = () => {
+  projectFilterPlace = -1;
+  openCatalog("projects");
+};
+$("open-passport").onclick = () => openCatalog("passport");
 $("about").onclick = () => openCatalog("about");
-$("inspect").onclick = () => openCatalog("projects", selected);
-$("prev").onclick = () => select(selected - 1);
-$("next").onclick = () => select(selected + 1);
 
 document.querySelectorAll<HTMLButtonElement>("[data-place]").forEach((b) => {
   const idx = +b.dataset.place!;
@@ -541,69 +454,60 @@ document.querySelectorAll<HTMLButtonElement>("[data-place]").forEach((b) => {
     world?.highlight(-1);
     syncHoverUI(-1);
   };
-});
-document.querySelectorAll<HTMLButtonElement>("[data-stamp]").forEach((b) => {
-  const idx = +b.dataset.stamp!;
-  b.onclick = () => visit(idx);
-  b.onmouseenter = () => {
+  b.onfocus = () => {
     world?.highlight(idx);
     syncHoverUI(idx);
   };
-  b.onmouseleave = () => {
+  b.onblur = () => {
     world?.highlight(-1);
     syncHoverUI(-1);
   };
 });
+
+document
+  .querySelectorAll<HTMLButtonElement>("[data-fallback-place]")
+  .forEach((b) => {
+    const idx = +b.dataset.fallbackPlace!;
+    b.onclick = () => visit(idx);
+  });
+
 document.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) => {
   b.onclick = () => {
+    if (b.dataset.tab === "projects") projectFilterPlace = -1;
     audio.playPage();
     renderTab(b.dataset.tab!);
   };
 });
 
 // =========================================================================
-// AIRSHIP FLIGHT, LIVE WASD PILOTING & HUD CONTROLS
+// AIRSHIP FLIGHT, LIVE WASD PILOTING & DOCK CONTROLS
 // =========================================================================
 function syncRide() {
   const riding = world?.isRiding() ?? false;
   $("ride").setAttribute("aria-pressed", String(riding));
-  $("ride").querySelector("span")!.textContent = riding
-    ? "Land airship"
-    : "Fly airship";
+  $("ride").querySelector("span")!.textContent = riding ? "Land" : "Fly";
   document.querySelector(".elsewhere")!.classList.toggle("flying", riding);
-  $("flight-hud").hidden = !riding;
+  $("flight-inline").hidden = !riding;
 }
 
 $("ride").onclick = () => {
+  const wasRiding = world?.isRiding() ?? false;
   if (paused && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     paused = false;
     syncMotion();
   }
-  leaveRoom();
-  world?.ride();
+  const nowRiding = world?.ride() ?? false;
+  if (nowRiding || wasRiding) {
+    activePlace = -1;
+    leaveRoom();
+  }
   syncRide();
 };
 
-$("hud-boost").onclick = () => {
-  world?.boost();
-  message("Burner boost! Roaring golden flame surge.");
-};
-$("hud-seed").onclick = () => {
-  world?.dropSeed();
-  message("Parachute seed pod away! Watch it bloom below.");
-};
-$("hud-land-here").onclick = () => {
-  visit(nearestFlightPlace);
-};
-
-$("plant").onclick = () => {
-  world?.plant();
-};
-
-$("home").onclick = () => {
-  leaveIsland();
-  message("Back overlooking the whole sky archipelago.");
-};
+$("hud-boost").onclick = () => world?.boost();
+$("hud-seed").onclick = () => world?.dropSeed();
+$("plant").onclick = () => world?.plant();
+$("home").onclick = () => leaveIsland();
 
 function syncMotion() {
   $("motion").innerHTML = icon(paused ? "play" : "pause");
@@ -653,55 +557,54 @@ interface PaletteItem {
 }
 
 function getPaletteItems(): PaletteItem[] {
-  const items: PaletteItem[] = [
+  return [
     {
-      group: "Sky & Actions",
-      title: "Switch Sky to Midnight Aurora Borealis",
-      sub: "Unfurl procedural GLSL northern lights & stars",
-      keywords: "aurora night stars shader sky",
-      run: () => applySkyMood("aurora", true),
-    },
-    {
-      group: "Sky & Actions",
-      title: "Switch Sky to Golden Sunset",
-      sub: "Warm amber dusk across the islands",
-      keywords: "sunset dusk golden sky",
-      run: () => applySkyMood("sunset", true),
-    },
-    {
-      group: "Sky & Actions",
-      title: "Fly the Sky-Cruiser Airship",
-      sub: "Take the scenic tour or steer freely with WASD",
-      keywords: "airship balloon fly ride tour wasd",
+      group: "Field Guide",
+      title: "All 15 Projects",
+      sub: "Filterable index with evidence & limits",
+      keywords: "projects index catalog all",
       run: () => {
-        leaveRoom();
-        world?.ride();
-        syncRide();
-      },
-    },
-    {
-      group: "Sky & Actions",
-      title: "Launch Golden Meteor Shower",
-      sub: "Streak seven shooting stars across Elsewhere",
-      keywords: "meteor shooting stars observatory",
-      run: () => {
-        if (skyMood === "day") applySkyMood("aurora", false);
-        world?.summonMeteors();
+        projectFilterPlace = -1;
+        openCatalog("projects");
       },
     },
     {
       group: "Field Guide",
-      title: "Evidence & Published Misses Ledger",
-      sub: "12 measured signals & 5 thresholds that missed",
-      keywords: "evidence misses benchmarks stats evaluation",
+      title: "Interactive Benchmark Labs",
+      sub: "Guardrails, 2.2 ms router, planners & SQL AST",
+      keywords: "labs interactive sandbox demo test",
+      run: () => openCatalog("labs"),
+    },
+    {
+      group: "Field Guide",
+      title: "Evidence & Published Misses",
+      sub: "12 measured signals & 5 missed targets",
+      keywords: "evidence misses stats benchmarks",
       run: () => openCatalog("evidence"),
     },
     {
       group: "Field Guide",
-      title: "Calling Card, Email & Resume PDF",
-      sub: "Download vCard, copy email or read resume",
+      title: "Contact, Resume PDF & vCard",
+      sub: "Email, social profiles & downloadable calling card",
       keywords: "contact email vcard resume pdf Brejesh",
       run: () => openCatalog("contact"),
+    },
+    {
+      group: "Atmosphere",
+      title: "Aurora Borealis Sky",
+      sub: "Midnight northern lights & shooting stars",
+      keywords: "aurora night stars sky",
+      run: () => {
+        applySkyMood("aurora", true);
+        world?.summonMeteors();
+      },
+    },
+    {
+      group: "Atmosphere",
+      title: "Golden Sunset Sky",
+      sub: "Warm amber dusk across the archipelago",
+      keywords: "sunset dusk golden sky",
+      run: () => applySkyMood("sunset", true),
     },
     ...places.map((p, idx) => ({
       group: "Islands",
@@ -716,12 +619,11 @@ function getPaletteItems(): PaletteItem[] {
       sub: projectCallouts[p.id]?.metric ?? p.oneLine,
       keywords: `${p.title} ${p.tags} ${p.stack} ${p.oneLine}`,
       run: () => {
-        select(idx);
+        selectedProject = idx;
         openCatalog("projects", idx);
       },
     })),
   ];
-  return items;
 }
 
 let paletteActiveIdx = 0;
@@ -810,7 +712,7 @@ paletteInput.addEventListener("keydown", (e) => {
 });
 
 // =========================================================================
-// KEYBOARD NAVIGATION + LIVE WASD AIRSHIP PILOTING
+// KEYBOARD CONTROLS & WASD AIRSHIP PILOTING
 // =========================================================================
 const heldKeys = new Set<string>();
 function syncPilotFromKeys() {
@@ -847,30 +749,40 @@ window.addEventListener("keydown", (e) => {
   if (["w", "a", "s", "d"].includes(lower)) {
     if (!heldKeys.has(lower)) {
       heldKeys.add(lower);
+      activePlace = -1;
       leaveRoom();
       syncPilotFromKeys();
       syncRide();
     }
     return;
   }
-  if (e.key === " " && world?.isRiding()) {
-    e.preventDefault();
-    world.boost();
-    return;
+  if (e.key === " ") {
+    if (world?.isRiding()) {
+      e.preventDefault();
+      world.boost();
+      return;
+    }
+    if (activePlace >= 0 && !(e.target instanceof HTMLButtonElement)) {
+      e.preventDefault();
+      world?.triggerContraption(activePlace);
+      return;
+    }
   }
   if (lower === "f" && world?.isRiding()) {
     e.preventDefault();
     world.dropSeed();
-    message("Parachute seed pod dropped!");
     return;
   }
-  if (e.key === "ArrowRight") {
+  if (e.key.startsWith("Arrow") && !(e.target instanceof HTMLButtonElement)) {
     e.preventDefault();
-    select(selected + 1);
-  } else if (e.key === "ArrowLeft") {
-    e.preventDefault();
-    select(selected - 1);
-  } else if (lower === "m") {
+    const step = 42;
+    if (e.key === "ArrowLeft") world?.pan(step, 0);
+    else if (e.key === "ArrowRight") world?.pan(-step, 0);
+    else if (e.key === "ArrowUp") world?.pan(0, step);
+    else if (e.key === "ArrowDown") world?.pan(0, -step);
+    return;
+  }
+  if (lower === "m") {
     const nextMood =
       MOOD_ORDER[(MOOD_ORDER.indexOf(skyMood) + 1) % MOOD_ORDER.length];
     applySkyMood(nextMood, true);
@@ -881,9 +793,7 @@ window.addEventListener("keydown", (e) => {
 
 window.addEventListener("keyup", (e) => {
   const lower = e.key.toLowerCase();
-  if (heldKeys.delete(lower)) {
-    syncPilotFromKeys();
-  }
+  if (heldKeys.delete(lower)) syncPilotFromKeys();
 });
 window.addEventListener("blur", () => {
   if (heldKeys.size) {
@@ -893,155 +803,13 @@ window.addEventListener("blur", () => {
 });
 
 // =========================================================================
-// ISLAND DIORAMA SHELF + CONTRAPTION & INTERACTIVE LAB DRAWER
-// =========================================================================
-function leaveRoom() {
-  $("island-room").hidden = true;
-  $("room-lab-drawer").hidden = true;
-  $("room-lab-toggle").setAttribute("aria-expanded", "false");
-  document.querySelector(".elsewhere")!.classList.remove("inside-island");
-}
-function leaveIsland() {
-  leaveRoom();
-  world?.home();
-  document
-    .querySelector<HTMLButtonElement>(
-      `[data-stamp="${Math.max(0, activePlace)}"]`,
-    )
-    ?.focus();
-}
-$("leave-island").onclick = leaveIsland;
-$("room-prev").onclick = () =>
-  visit((activePlace - 1 + places.length) % places.length);
-$("room-next").onclick = () => visit((activePlace + 1) % places.length);
-$("room-contraption").onclick = () => {
-  if (activePlace >= 0) world?.triggerContraption(activePlace);
-};
-
-$("room-lab-toggle").onclick = () => {
-  const drawer = $("room-lab-drawer");
-  const open = drawer.hidden;
-  drawer.hidden = !open;
-  $("room-lab-toggle").setAttribute("aria-expanded", String(open));
-  if (open && activePlace >= 0 && places[activePlace].labId) {
-    mountInteractiveLab(drawer, places[activePlace].labId as LabId);
-    audio.playPage();
-  }
-};
-
-function enterIsland(index: number) {
-  const place = places[index];
-  const room = $("island-room");
-  room.hidden = false;
-  $("room-lab-drawer").hidden = true;
-  $("room-lab-toggle").setAttribute("aria-expanded", "false");
-  $("room-lab-toggle").hidden = !place.labId;
-  $("contraption-text").textContent = place.contraptionLabel;
-
-  document.querySelector(".elsewhere")!.classList.add("inside-island");
-  room.style.setProperty("--room-color", place.color);
-  $("room-emblem").textContent = place.glyph;
-  $("room-title").textContent = place.name;
-  $("room-note").textContent = `${place.note} · ${place.subtitle}.`;
-  $("room-kind").textContent =
-    index < 5
-      ? `ISLAND 0${index + 1} · OPEN A FIELD NOTE OR PULSE CONTRAPTION`
-      : index === 5
-        ? `ISLAND 06 · SIX CHAPTERS OF ENGINEERING`
-        : `ISLAND 07 · COLLECTION OF MILESTONES`;
-
-  const objects = $("room-objects");
-  if (index < 5) {
-    objects.innerHTML = place.projects
-      .map((n, i) => {
-        const proj = projects[n];
-        const callout = projectCallouts[proj.id];
-        const chips = split(proj.tags)
-          .slice(0, 2)
-          .map((t) => `<span class="mini-chip">${esc(t)}</span>`)
-          .join("");
-        return `<button class="room-object" data-note="${n}">
-          <div class="object-top">
-            <span class="object-number">FIELD NOTE 0${i + 1}</span>
-            <span class="object-symbol" aria-hidden="true">${place.glyph}</span>
-          </div>
-          <strong>${esc(proj.title)}</strong>
-          ${callout ? `<span class="object-metric">${esc(callout.metric)}</span>` : ""}
-          <small>${esc(proj.oneLine)}</small>
-          <div class="object-chips">${chips}</div>
-          <span class="object-open">Open note &amp; lab <em>↗</em></span>
-        </button>`;
-      })
-      .join("");
-    objects.querySelectorAll<HTMLButtonElement>("[data-note]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          selected = +b.dataset.note!;
-          updateTicket();
-          openCatalog("projects", selected);
-        }),
-    );
-  } else if (index === 5) {
-    objects.innerHTML = archive.Experience.map(
-      (e, i) =>
-        `<button class="room-object journey-ticket" data-stop="${i}"><div class="object-top"><span class="object-number">STOP 0${i + 1} / ${esc(e.dates)}</span><span class="object-symbol" aria-hidden="true">↝</span></div><strong>${esc(e.company)}</strong><small>${esc(e.role)}</small><span class="object-open">Open this chapter <em>↗</em></span></button>`,
-    ).join("");
-    objects.querySelectorAll<HTMLButtonElement>("[data-stop]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          openCatalog("experience");
-          $("catalog-content")
-            .querySelectorAll(".history-entry")
-            [+b.dataset.stop!]?.scrollIntoView({ block: "start" });
-        }),
-    );
-  } else {
-    objects.innerHTML = archive.Certificates.map(
-      (c, i) =>
-        `<button class="room-object medal-note" data-medal="${i}"><div class="object-top"><span class="object-number">${esc(c.issuer)}</span><span class="object-symbol" aria-hidden="true">✧</span></div><strong>${esc(c.title)}</strong><small>${esc(c.date)}</small><span class="object-open">Inspect the milestone <em>↗</em></span></button>`,
-    ).join("");
-    objects.querySelectorAll<HTMLButtonElement>("[data-medal]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          openCatalog("credentials");
-          $("catalog-content")
-            .querySelectorAll(".credential")
-            [+b.dataset.medal!]?.scrollIntoView({ block: "start" });
-        }),
-    );
-  }
-  objects.scrollLeft = 0;
-
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    gsap.fromTo(
-      room,
-      { y: 22, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.32, ease: "power3.out", overwrite: true },
-    );
-    gsap.fromTo(
-      objects.querySelectorAll(".room-object"),
-      { y: 12, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.28,
-        stagger: 0.045,
-        ease: "power2.out",
-        overwrite: true,
-      },
-    );
-  }
-  if (!dialog.open) $("room-title").focus({ preventScroll: true });
-}
-
-// =========================================================================
-// WELCOME GUIDE (Non-blocking on arrival! Opens anytime via "How to wander")
+// COMPACT CONTROLS HELP DIALOG
 // =========================================================================
 const welcome = $<HTMLDialogElement>("welcome");
-function showInstructions() {
+$("instructions").onclick = () => {
   welcome.showModal();
   world?.pause(true);
-}
+};
 welcome.addEventListener("close", () => {
   world?.pause(dialog.open);
   $("instructions").focus();
@@ -1049,16 +817,16 @@ welcome.addEventListener("close", () => {
 welcome.addEventListener("click", (e) => {
   if (e.target === welcome) welcome.close();
 });
-$("instructions").onclick = showInstructions;
+$("close-welcome").onclick = () => welcome.close();
 $("begin-wandering").onclick = () => welcome.close();
 $("welcome-guide").onclick = () => {
   welcome.close();
-  openCatalog();
+  projectFilterPlace = -1;
+  openCatalog("projects");
 };
-$("calling-card").onclick = () => openCatalog("contact");
 
 // =========================================================================
-// FIELD GUIDE RENDERER (Projects + Interactive Labs, Evidence, Bio, Career)
+// FIELD GUIDE RENDERER (Projects, Dedicated Labs, Evidence, Passport, etc.)
 // =========================================================================
 function renderTab(tab: string, project?: number) {
   const content = $("catalog-content");
@@ -1075,6 +843,7 @@ function renderTab(tab: string, project?: number) {
   );
 
   if (tab === "projects" && project !== undefined) {
+    selectedProject = project;
     const p = projects[project];
     const pIdx = placeForProject(project);
     const place = places[pIdx >= 0 ? pIdx : 0];
@@ -1082,8 +851,11 @@ function renderTab(tab: string, project?: number) {
     const labId = labForProjectId(p.id);
 
     content.innerHTML = `<div class="dossier-topbar">
-      <button class="back" id="back">${icon("prev")} All 15 projects</button>
-      <button class="fly-to-island" id="fly-to-island" style="--dossier-accent:${place.color}">${place.glyph} Visit ${esc(place.short)} in 3D ↗</button>
+      <button class="back" id="back">${icon("prev")} Projects</button>
+      <div class="dossier-top-actions">
+        ${labId ? `<button type="button" class="try-lab-link" id="dossier-open-lab">⚡ Interactive lab</button>` : ""}
+        <button type="button" class="fly-to-island" id="fly-to-island" style="--dossier-accent:${place.color}">${place.glyph} Visit ${esc(place.short)} in 3D ↗</button>
+      </div>
     </div>
     <article class="dossier" style="--dossier-accent:${place.color}">
       <div class="dossier-meta">
@@ -1100,7 +872,6 @@ function renderTab(tab: string, project?: number) {
       <ul class="evidence">${split(p.highlights)
         .map((v) => `<li>${esc(v)}</li>`)
         .join("")}</ul>
-      ${labId ? `<div id="dossier-lab-slot" class="dossier-lab-slot"></div>` : ""}
       <h3>Materials</h3>
       <div class="material-pills">${split(p.stack)
         .map((s) => `<span>${esc(s)}</span>`)
@@ -1112,25 +883,30 @@ function renderTab(tab: string, project?: number) {
       </div>
     </article>`;
 
-    if (labId) {
-      mountInteractiveLab($("dossier-lab-slot"), labId);
-    }
     $("back").onclick = () => {
       renderTab("projects");
       content.focus();
     };
+    if (labId) {
+      $("dossier-open-lab").onclick = () => {
+        activeLabId = labId;
+        renderTab("labs");
+        content.focus();
+      };
+    }
     $("fly-to-island").onclick = () => {
+      returnFocus = null;
       closeCatalog();
-      visit(pIdx >= 0 ? pIdx : 0, project);
+      visit(pIdx >= 0 ? pIdx : 0);
     };
     $("prev-dossier").onclick = () => {
-      select(project - 1);
-      renderTab("projects", selected);
+      const prevIdx = (project - 1 + projects.length) % projects.length;
+      renderTab("projects", prevIdx);
       content.focus();
     };
     $("next-dossier").onclick = () => {
-      select(project + 1);
-      renderTab("projects", selected);
+      const nextIdx = (project + 1) % projects.length;
+      renderTab("projects", nextIdx);
       content.focus();
     };
     return;
@@ -1141,22 +917,21 @@ function renderTab(tab: string, project?: number) {
       { id: -1, label: "All 15" },
       ...places.slice(0, 5).map((p, idx) => ({ id: idx, label: p.short })),
     ];
+    let activeFilter = projectFilterPlace;
+    let queryText = "";
+
     content.innerHTML = `<h2>Fifteen measured experiments.</h2>
     <p class="intro">Agent guardrails, grounded RAG, deterministic routers, constraint planners and fine-tuned models, with both evidence and misses recorded.</p>
     <div class="filter-bar" role="group" aria-label="Filter projects by island">${islandFilters
       .map(
         (f) =>
-          `<button class="filter-chip" data-filter="${f.id}" aria-pressed="${f.id === -1}">${esc(f.label)}</button>`,
+          `<button class="filter-chip" data-filter="${f.id}" aria-pressed="${f.id === activeFilter}">${esc(f.label)}</button>`,
       )
       .join("")}</div>
     <label class="search">Find a project<input id="search" type="search" placeholder="Try guardrails, MCP, RAG, ONNX, TypeScript..." autocomplete="off"></label>
-    <div id="project-list"></div>
-    <p class="sculpture-note">The islands are imaginary. Every metric, confidence interval and limitation comes from the project's test suite.</p>`;
+    <div id="project-list"></div>`;
 
     const list = $("project-list");
-    let activeFilter = -1;
-    let queryText = "";
-
     const draw = () => {
       const found = projects
         .map((p, i) => ({ p, i, placeIdx: placeForProject(i) }))
@@ -1187,8 +962,8 @@ function renderTab(tab: string, project?: number) {
       list.querySelectorAll<HTMLButtonElement>("[data-project]").forEach(
         (b) =>
           (b.onclick = () => {
-            select(+b.dataset.project!);
-            renderTab("projects", selected);
+            selectedProject = +b.dataset.project!;
+            renderTab("projects", selectedProject);
             content.focus();
           }),
       );
@@ -1199,6 +974,7 @@ function renderTab(tab: string, project?: number) {
       .forEach((btn) => {
         btn.onclick = () => {
           activeFilter = +btn.dataset.filter!;
+          projectFilterPlace = activeFilter;
           content
             .querySelectorAll<HTMLButtonElement>("[data-filter]")
             .forEach((b) =>
@@ -1217,14 +993,64 @@ function renderTab(tab: string, project?: number) {
     return;
   }
 
+  if (tab === "labs") {
+    renderLabsTab(content, activeLabId, (islandIdx) => {
+      returnFocus = null;
+      closeCatalog();
+      visit(islandIdx);
+    });
+    return;
+  }
+
   if (tab === "evidence") {
     renderEvidenceTab(content, archive.ExperienceStats, esc, (projId) => {
       const idx = projects.findIndex((p) => p.id === projId);
       if (idx >= 0) {
-        select(idx);
+        selectedProject = idx;
         renderTab("projects", idx);
       }
     });
+    return;
+  }
+
+  if (tab === "passport") {
+    const done = visited.size === places.length;
+    content.innerHTML = `<h2>The Wanderer's Passport.</h2>
+      <p class="intro">${done ? "All seven islands stamped! You can summon the Celestial Sky Whale anytime below." : `Visit islands in 3D or select any stamp below (${visited.size} of ${places.length} collected).`}</p>
+      <div class="passport-grid">
+        ${places
+          .map(
+            (p, i) => `
+          <button type="button" class="passport-card ${visited.has(i) ? "is-stamped" : ""}" data-stamp="${i}" style="--place-color:${p.color}">
+            <span class="pcard-glyph" aria-hidden="true">${p.glyph}</span>
+            <div>
+              <span class="folio">ISLAND 0${i + 1} ${visited.has(i) ? "· STAMPED" : ""}</span>
+              <strong>${esc(p.name)}</strong>
+              <small>${esc(p.subtitle)}</small>
+            </div>
+            <span class="pcard-go">Visit ↗</span>
+          </button>`,
+          )
+          .join("")}
+      </div>
+      ${done ? `<div class="external-links"><button type="button" id="guide-whale" class="secondary-action">🐋 Summon the Sky Whale</button></div>` : ""}`;
+
+    content.querySelectorAll<HTMLButtonElement>("[data-stamp]").forEach((b) => {
+      b.onclick = () => {
+        const idx = +b.dataset.stamp!;
+        returnFocus = null;
+        closeCatalog();
+        visit(idx);
+      };
+    });
+    const whaleBtn = content.querySelector<HTMLButtonElement>("#guide-whale");
+    if (whaleBtn) {
+      whaleBtn.onclick = () => {
+        closeCatalog();
+        world?.celebrate();
+        audio.playCelebration();
+      };
+    }
     return;
   }
 
@@ -1290,7 +1116,7 @@ function renderTab(tab: string, project?: number) {
         <div class="cc-head">
           <span class="cc-seal" aria-hidden="true">b.</span>
           <div>
-            <span class="folio">A CALLING CARD FROM ELSEWHERE</span>
+            <span class="folio">CALLING CARD</span>
             <h2>Brejesh<br>Balakrishnan.</h2>
             <p class="cc-sub">AI Engineer · Agentic AI &amp; Evaluation · Bengaluru, India (IST)</p>
           </div>
@@ -1298,7 +1124,7 @@ function renderTab(tab: string, project?: number) {
         <p class="standfirst">${esc(archive.Contact[0].availability)}</p>
         <a class="email" href="mailto:${esc(archive.Contact[0].email)}">${esc(archive.Contact[0].email)} ${icon("out")}</a>
         <div class="cc-actions">
-          <a class="download-contact" href="${import.meta.env.BASE_URL}brejesh-balakrishnan.vcf" download="Brejesh-Balakrishnan.vcf">↓ Save my calling card</a>
+          <a class="download-contact" href="${import.meta.env.BASE_URL}brejesh-balakrishnan.vcf" download="Brejesh-Balakrishnan.vcf">↓ Save calling card</a>
           <button id="copy-email" class="secondary-action">Copy email address</button>
           <a class="resume-link secondary-action" href="${import.meta.env.BASE_URL}resume.pdf" target="_blank" rel="noopener">Read my resume ${icon("out")}</a>
         </div>
@@ -1328,10 +1154,9 @@ function worldUnavailable() {
   audio.setEnabled(false);
   $("world").classList.add("lost");
   $("world").dataset.error =
-    "The 3D observatory needs WebGL. Every project, measured signal and note remains open in the Field Guide and Passport.";
+    "WebGL is unavailable on this device. Use the island buttons below or open the Field Guide to explore all 15 projects.";
 }
 $("world").addEventListener("webglcontextlost", worldUnavailable, true);
-updateTicket();
 
 try {
   world = createWorld(
@@ -1340,18 +1165,11 @@ try {
     {
       visit,
       flybyStamp(placeIdx) {
-        stampPassport(placeIdx, true);
+        stampPassport(placeIdx);
       },
-      message,
+      message: notice,
       rideEnd: syncRide,
       hover: syncHoverUI,
-      flightTick(progress, nearestIdx, mode) {
-        nearestFlightPlace = nearestIdx;
-        $("flight-mode-tag").textContent =
-          mode === "piloting" ? "PILOTING (WASD)" : "SCENIC TOUR";
-        $("flight-over").textContent = places[nearestIdx].name;
-        $("flight-fill").style.width = `${Math.round(progress * 100)}%`;
-      },
       sfx(kind) {
         if (kind === "bloom") audio.playBloom();
         else if (kind === "train") audio.playTrainWhistle();
@@ -1371,32 +1189,23 @@ try {
   worldUnavailable();
 }
 
-// Non-blocking crisp entrance animation on first arrival!
-if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  gsap.fromTo(
-    [".maker-mark", ".top-right-dock", ".world-extras", ".passport", ".postcard", ".world-tools"],
-    { y: 14, opacity: 0 },
-    {
-      y: 0,
-      opacity: 1,
-      duration: 0.55,
-      stagger: 0.055,
-      ease: "power3.out",
-      clearProps: "transform,opacity",
-    },
-  );
-}
-
 function followHash() {
   const hash = location.hash.slice(1);
   const project = projects.findIndex((p) => p.id === hash);
   if (project >= 0) {
-    select(project);
+    selectedProject = project;
     openCatalog("projects", project);
   } else if (
-    ["projects", "evidence", "about", "experience", "credentials", "contact"].includes(
-      hash,
-    )
+    [
+      "projects",
+      "labs",
+      "evidence",
+      "passport",
+      "about",
+      "experience",
+      "credentials",
+      "contact",
+    ].includes(hash)
   )
     openCatalog(hash);
   else if (dialog.open) closeCatalog();

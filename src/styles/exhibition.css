@@ -471,8 +471,15 @@ dialog[open] {
   gap: 10px;
   margin-bottom: 22px;
 }
+.dossier-top-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .back,
-.fly-to-island {
+.fly-to-island,
+.try-lab-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -486,13 +493,18 @@ dialog[open] {
     background 0.2s,
     color 0.2s;
 }
+.try-lab-link {
+  background: #fffdf6;
+  border-color: #d6cbb0;
+}
 .fly-to-island {
-  border-color: color-mix(in srgb, var(--dossier-accent) 45%, transparent);
-  color: var(--dossier-accent);
-  background: color-mix(in srgb, var(--dossier-accent) 10%, #fffdf6);
+  border-color: color-mix(in srgb, var(--dossier-accent, var(--teal)) 45%, transparent);
+  color: var(--dossier-accent, var(--teal));
+  background: color-mix(in srgb, var(--dossier-accent, var(--teal)) 10%, #fffdf6);
 }
 .back:hover,
-.fly-to-island:hover {
+.fly-to-island:hover,
+.try-lab-link:hover {
   background: var(--ink);
   color: var(--paper);
 }
@@ -766,6 +778,81 @@ dialog[open] {
     serif !important;
   color: var(--ink-soft);
   margin: 10px 0 0;
+}
+
+.lab-compare {
+  margin-top: 10px;
+  padding: 10px 0 0;
+  border-top: 1px dashed #d6ccb3;
+  border-bottom: 0;
+}
+.lab-compare summary {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--teal);
+}
+.lab-compare .lab-results {
+  margin-top: 10px;
+}
+
+/* Wanderer's Passport Grid inside Field Guide */
+.passport-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.passport-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 16px;
+  border-radius: 10px;
+  background: #fbf4e3;
+  border: 1.5px dashed #cbc6b0;
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.2s;
+}
+.passport-card.is-stamped {
+  background: #fffdf6;
+  border-style: solid;
+  border-color: var(--place-color);
+}
+.passport-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--place-color);
+}
+.pcard-glyph {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--place-color) 15%, #fff8ea);
+  color: var(--place-color);
+  display: grid;
+  place-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.passport-card strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 630;
+  margin: 2px 0;
+}
+.passport-card small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.pcard-go {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--place-color);
+  white-space: nowrap;
 }
 
 /* Evidence & Published Misses Ledger Tab */
