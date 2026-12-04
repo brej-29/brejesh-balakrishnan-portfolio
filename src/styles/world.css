@@ -155,8 +155,13 @@ body {
   position: absolute;
   border-radius: 50%;
   background: #fff6dc;
-  box-shadow: 0 0 8px #fff4d965;
   animation: twinkle 3.6s ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+.elsewhere:not(.mood-sunset):not(.evening) .sky-stars {
+  visibility: hidden;
+}
+.elsewhere:not(.mood-sunset):not(.evening) .sky-stars i {
+  animation-play-state: paused;
 }
 @keyframes twinkle {
   0%,
@@ -219,9 +224,10 @@ body {
   text-align: left;
   padding: 5px 14px 5px 5px;
   border-radius: 32px;
-  background: #fff9ec8c;
+  background: #fff9ecf0;
   border: 1px solid #fffdf5a8;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(6px);
+  contain: layout style;
   box-shadow: 0 4px 18px #24444712;
   transition:
     background 0.2s,
@@ -286,9 +292,10 @@ body {
   display: grid;
   place-content: center;
   border-radius: 50%;
-  background: #fff9ec96;
+  background: #fff9ecf0;
   border: 1px solid #fffdf5b0;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(6px);
+  contain: layout style;
   box-shadow: 0 4px 16px #24444712;
   color: var(--ink);
   transition:
@@ -463,7 +470,8 @@ body {
   padding: 9px 12px 9px 14px;
   border-radius: 32px;
   background: #fff9ecf2;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(6px);
+  contain: layout style;
   border: 1px solid #dfd4bb;
   box-shadow: 0 14px 38px #1d383b2c;
 }
@@ -569,9 +577,10 @@ body {
   padding: 5px 7px;
   max-width: calc(100vw - 32px);
   border-radius: 30px;
-  background: #fff9ece8;
+  background: #fff9ecf0;
   border: 1px solid #e4d9bf;
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(6px);
+  contain: layout style;
   box-shadow: 0 10px 30px #213e4122;
 }
 .dock-skies {
@@ -896,6 +905,23 @@ body {
   .world-dock {
     bottom: 18px;
     right: 20px;
+  }
+}
+
+@media (max-width: 650px), (pointer: coarse) {
+  .sky-grain {
+    display: none;
+  }
+  .maker-mark,
+  .icon-pill,
+  .island-bar,
+  .world-dock {
+    backdrop-filter: none;
+    background: #fff9ecf5;
+  }
+  .evening .maker-mark,
+  .evening .icon-pill {
+    background: #1a2f46e8;
   }
 }
 

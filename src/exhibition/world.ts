@@ -157,7 +157,7 @@ export function createWorld(
     alpha: true,
     powerPreference: "high-performance",
   });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.65));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.5));
   renderer.shadowMap.enabled = !mobile;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -177,7 +177,7 @@ export function createWorld(
   sun.position.set(-22, 32, 18);
   sun.castShadow = !mobile;
   if (!mobile) {
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, {
       left: -33,
       right: 33,
@@ -204,6 +204,7 @@ export function createWorld(
   const paperBump = createPaperBumpTexture();
   const glowTex = createGlowTexture();
   const mats = new Map<string, T.MeshStandardMaterial>();
+  const matteMats: T.MeshStandardMaterial[] = [];
   function material(
     color: string,
     finish: "matte" | "brass" | "water" | "crystal" = "matte",
@@ -244,15 +245,13 @@ export function createWorld(
           }),
         );
       } else {
-        mats.set(
-          key,
-          new T.MeshStandardMaterial({
-            color,
-            roughness: 0.84,
-            bumpMap: paperBump,
-            bumpScale: 0.013,
-          }),
-        );
+        const m = new T.MeshStandardMaterial({
+          color,
+          roughness: 0.84,
+          ...(mobile ? {} : { bumpMap: paperBump, bumpScale: 0.013 }),
+        });
+        matteMats.push(m);
+        mats.set(key, m);
       }
     }
     return mats.get(key)!;
@@ -334,6 +333,15 @@ export function createWorld(
   function markDynamic<O extends T.Object3D>(obj: O): O {
     dynamic.add(obj);
     return obj;
+  }
+
+  function disableShadows(obj: T.Object3D) {
+    obj.traverse((o) => {
+      if (o instanceof T.Mesh) {
+        o.castShadow = false;
+        o.receiveShadow = false;
+      }
+    });
   }
 
   function mesh(
@@ -462,7 +470,6 @@ export function createWorld(
     return seed / 4294967296;
   };
 
-  const windows: T.Mesh[] = [];
   const marqueeBulbs: T.Mesh[] = [];
   const floaters: {
     obj: T.Object3D;
@@ -471,6 +478,20 @@ export function createWorld(
     speed: number;
     phase: number;
   }[] = [];
+
+  // Shared emissive materials so static glowing windows batch per root cleanly
+  const glowWindowMat = new T.MeshStandardMaterial({
+    color: C.gold,
+    emissive: "#ffac38",
+    emissiveIntensity: 0.18,
+    roughness: 0.42,
+  });
+  const beaconGlowMat = new T.MeshStandardMaterial({
+    color: "#ffe184",
+    emissive: "#ffb338",
+    emissiveIntensity: 0.36,
+    roughness: 0.28,
+  });
 
   function glowWindow(
     p: T.Object3D,
@@ -482,14 +503,7 @@ export function createWorld(
     d = 0.08,
   ) {
     const m = box(p, C.gold, x, y, z, w, h, d);
-    m.material = new T.MeshStandardMaterial({
-      color: C.gold,
-      emissive: "#ffac38",
-      emissiveIntensity: 0.18,
-      roughness: 0.42,
-    });
-    windows.push(m);
-    dynamic.add(m);
+    m.material = glowWindowMat;
     return m;
   }
 
@@ -1339,14 +1353,7 @@ export function createWorld(
       }
       cyl(g, C.ink, 0.15, 3.08, -0.1, 0.92, 0.14);
       const lanternCore = cyl(g, C.gold, 0.15, 3.48, -0.1, 0.48, 0.68);
-      lanternCore.material = new T.MeshStandardMaterial({
-        color: "#ffe184",
-        emissive: "#ffb63c",
-        emissiveIntensity: 0.34,
-        roughness: 0.28,
-      });
-      windows.push(lanternCore);
-      dynamic.add(lanternCore);
+      lanternCore.material = beaconGlowMat;
       addLanternHalo(g, 0.15, 3.48, -0.1, 2.9, "#ffd275", 0.88);
       for (let k = 0; k < 8; k++) {
         const a = (k * Math.PI) / 4;
@@ -1591,15 +1598,8 @@ export function createWorld(
       mesh(cone, C.coral, g, -0.35, 2.68, -1.35, 1.52, 1.06, 1.2).rotation.y =
         Math.PI / 4;
       box(g, C.ink, -0.35, 1.16, -0.6, 1.36, 1.1, 0.08);
-      const stageMoon = markDynamic(
-        ball(g, C.gold, -0.13, 1.4, -0.54, 0.16, 0.16),
-      );
-      stageMoon.material = new T.MeshStandardMaterial({
-        color: "#ffe082",
-        emissive: "#ffb338",
-        emissiveIntensity: 0.38,
-      });
-      windows.push(stageMoon);
+      const stageMoon = ball(g, C.gold, -0.13, 1.4, -0.54, 0.16, 0.16);
+      stageMoon.material = beaconGlowMat;
       for (const x of [-0.85, 0.15])
         box(g, C.red, x, 1.18, -0.54, 0.3, 1.12, 0.08);
       for (let j = 0; j < 7; j++) {
@@ -2179,7 +2179,8 @@ export function createWorld(
   // =========================================================================
   // Connects Journey Station -> Masonry Stone Arch Viaduct -> Central Valley ->
   // Iron & Brass Lattice Truss Sky-Bridge -> Number Mill -> Timber Canyon Trestle!
-  const railwayRoot = group(world);
+  const routesAndRailRoot = group(world);
+  const railwayRoot = routesAndRailRoot;
   const skyRailCurve = new T.CatmullRomCurve3(
     [
       new T.Vector3(-12.5, 2.08, -9.15), // u~0.00 Journey Station Platform
@@ -2368,13 +2369,8 @@ export function createWorld(
       box(wagon, C.coral, 0, 0.62, -0.3, 0.56, 0.64, 0.38);
       box(wagon, C.cream, 0, 0.96, -0.3, 0.7, 0.1, 0.52);
       cyl(wagon, C.ink, 0, 0.82, 0.32, 0.085, 0.32);
-      const headlamp = markDynamic(ball(wagon, C.gold, 0, 0.48, 0.5, 0.1));
-      headlamp.material = new T.MeshStandardMaterial({
-        color: "#ffe38f",
-        emissive: "#ffb338",
-        emissiveIntensity: 0.45,
-      });
-      windows.push(headlamp);
+      const headlamp = ball(wagon, C.gold, 0, 0.48, 0.5, 0.1);
+      headlamp.material = beaconGlowMat;
     } else {
       box(wagon, k === 1 ? C.gold : C.teal, 0, 0.52, 0, 0.58, 0.52, 0.84);
       box(wagon, C.cream, 0, 0.84, 0, 0.68, 0.11, 0.94);
@@ -2394,7 +2390,7 @@ export function createWorld(
   // =========================================================================
   // ASYMMETRICAL INTER-ISLAND ROUTES (6 Varied Non-Radial Styles + Gondola!)
   // =========================================================================
-  const bridgesRoot = group(world);
+  const bridgesRoot = routesAndRailRoot;
   const routeCurves: { curve: T.CatmullRomCurve3; places: number[]; color: string }[] =
     [];
   const bridgeSparks: {
@@ -2402,6 +2398,15 @@ export function createWorld(
     routeIdx: number;
     offset: number;
   }[] = [];
+  const sparkMats = new Map<string, T.MeshBasicMaterial>();
+  function getSparkMat(color: string) {
+    let m = sparkMats.get(color);
+    if (!m) {
+      m = new T.MeshBasicMaterial({ color });
+      sparkMats.set(color, m);
+    }
+    return m;
+  }
   let cableCar: T.Group | null = null;
   let cableCarCurve: T.CatmullRomCurve3 | null = null;
 
@@ -2628,12 +2633,11 @@ export function createWorld(
     }
 
     for (let s = 0; s < 2; s++) {
-      const sp = new T.Mesh(
-        sphere,
-        new T.MeshBasicMaterial({ color: sparkColor }),
-      );
+      const sp = new T.Mesh(sphere, getSparkMat(sparkColor));
       sp.position.set(0, -30, 0);
       sp.scale.setScalar(0.11);
+      sp.castShadow = false;
+      sp.receiveShadow = false;
       world.add(sp);
       bridgeSparks.push({ mesh: sp, routeIdx: rIdx, offset: s * 0.5 });
     }
@@ -2784,6 +2788,7 @@ export function createWorld(
         0.4 + random() * 0.24,
       );
       c.castShadow = false;
+      c.receiveShadow = false;
     }
     clouds.push({
       g,
@@ -2794,7 +2799,7 @@ export function createWorld(
   });
 
   // Sunlit pollen motes -> glowing evening/aurora fireflies across the wide world
-  const moteCount = 96;
+  const moteCount = mobile ? 40 : 84;
   const moteGeo = new T.BufferGeometry();
   const motePositions = new Float32Array(moteCount * 3);
   const moteBase: {
@@ -2830,9 +2835,10 @@ export function createWorld(
   world.add(new T.Points(moteGeo, moteMat));
 
   // Distant stars
+  const starCount = mobile ? 90 : 160;
   const starGeo = new T.BufferGeometry();
-  const starPositions = new Float32Array(180 * 3);
-  for (let i = 0; i < 180; i++) {
+  const starPositions = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
     starPositions[i * 3] = (random() - 0.5) * 120;
     starPositions[i * 3 + 1] = 8 + random() * 38;
     starPositions[i * 3 + 2] = -26 - random() * 32;
@@ -3124,6 +3130,17 @@ export function createWorld(
   };
   const tmpColor = new T.Color();
   const tmpVec = new T.Vector3();
+  const tmpPt = new T.Vector3();
+  const tmpAhead = new T.Vector3();
+  const tmpSeedTarget = new T.Vector3();
+
+  let needsRender = true;
+  const startTime = performance.now();
+  let avgFrameMs = 16.6;
+  let slowSince = 0;
+  let qualityTier: 0 | 1 | 2 = 0;
+  host.dataset.quality = "high";
+  let prevDrawCalls = "";
 
   let riding = false,
     piloting = false,
@@ -3171,15 +3188,36 @@ export function createWorld(
   hoverRing.visible = false;
   world.add(hoverRing);
 
+  // Exclude tiny wildlife, foliage, water, and bunting from shadow map pass
+  for (const obj of [
+    ...buntingFlags,
+    ...riverDucks.map((d) => d.group),
+    paperBoat,
+    ...(cliffFox ? [cliffFox] : []),
+    ...seagulls.map((s) => s.group),
+    ...scholarOwls.map((o) => o.group),
+    ...fallingLeaves.map((l) => l.mesh),
+    ...koiFish.map((k) => k.group),
+    ...butterflies.map((b) => b.group),
+    ...hummingbirds.map((h) => h.group),
+    ...canyonHawks.map((c) => c.group),
+    ...wheatStalks.map((w) => w.group),
+    ...waters.map((w) => w.object),
+  ]) {
+    disableShadows(obj);
+  }
+
   // Batch static scenery per biome/structure while preserving all dynamic elements
   world.updateMatrixWorld(true);
+  const cloudRoots = new Set<T.Object3D>(clouds.map((c) => c.g));
   for (const root of [
     home,
+    balloon,
     ...placeGroups,
-    railwayRoot,
-    bridgesRoot,
+    routesAndRailRoot,
     ...clouds.map((c) => c.g),
   ]) {
+    const isCloud = cloudRoots.has(root);
     const batches = new Map<T.Material, T.Mesh[]>();
     root.traverse((o) => {
       if (!(o instanceof T.Mesh) || Array.isArray(o.material)) return;
@@ -3210,8 +3248,8 @@ export function createWorld(
       if (!merged) continue;
       meshes.forEach((m) => m.removeFromParent());
       const batch = new T.Mesh(merged, mat);
-      batch.castShadow = !mobile;
-      batch.receiveShadow = !mobile;
+      batch.castShadow = !mobile && !isCloud;
+      batch.receiveShadow = !mobile && !isCloud;
       root.add(batch);
     }
   }
@@ -3244,6 +3282,7 @@ export function createWorld(
     camera.top = span / aspect / 2;
     camera.bottom = -span / aspect / 2;
     camera.updateProjectionMatrix();
+    needsRender = true;
   }
   const observer = new ResizeObserver(resize);
   observer.observe(host);
@@ -3373,6 +3412,7 @@ export function createWorld(
       -16,
       16,
     );
+    needsRender = true;
   }
 
   // Multi-touch pinch zoom + Orbit (left-drag) + Pan (right-drag / Shift+drag)
@@ -3383,6 +3423,7 @@ export function createWorld(
 
   canvas.addEventListener("pointerdown", (e) => {
     cacheLayoutMetrics();
+    needsRender = true;
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (activePointers.size === 2) {
       const pts = [...activePointers.values()];
@@ -3414,6 +3455,7 @@ export function createWorld(
         3.5,
       );
       travel = 99;
+      needsRender = true;
       return;
     }
     if (drag) {
@@ -3432,6 +3474,7 @@ export function createWorld(
         travel,
         Math.hypot(e.clientX - downX, e.clientY - downY),
       );
+      needsRender = true;
       if (riding) {
         riding = false;
         options.rideEnd();
@@ -3441,6 +3484,7 @@ export function createWorld(
       parallaxX = pointer.x * 0.03;
       parallaxY = pointer.y * 0.016;
       pointerDirty = true;
+      needsRender = true;
     }
   });
 
@@ -3492,15 +3536,22 @@ export function createWorld(
         pipHop = 1.3;
         options.sfx?.("pip");
       }
+      needsRender = true;
     } else {
       const soil = ray.intersectObjects(gardens, false)[0];
-      if (soil) plant(soil.point);
+      if (soil) {
+        plant(soil.point);
+        needsRender = true;
+      }
     }
   });
 
   const wheelHandler = (e: WheelEvent) => {
     e.preventDefault();
-    zoomTarget = T.MathUtils.clamp(zoomTarget - e.deltaY * 0.00095, 0.68, 3.5);
+    const dy = T.MathUtils.clamp(e.deltaY, -120, 120);
+    const factor = e.ctrlKey ? 0.0042 : 0.00095;
+    zoomTarget = T.MathUtils.clamp(zoomTarget - dy * factor, 0.68, 3.5);
+    needsRender = true;
   };
   canvas.addEventListener("wheel", wheelHandler, { passive: false });
 
@@ -3518,14 +3569,82 @@ export function createWorld(
   }
 
   // =========================================================================
-  // MAIN ANIMATION LOOP — LOCKED 60-120 FPS, ZERO FORCED LAYOUT REFLOWS
+  // MAIN ANIMATION LOOP — ADAPTIVE QUALITY GOVERNOR, ZERO ALLOCS
   // =========================================================================
   function animate(now: number) {
     if (disposed) return;
     raf = requestAnimationFrame(animate);
-    const dt = Math.min((now - last) / 1000, 0.04);
+    const rawMs = now - last;
+    const dt = Math.min(rawMs / 1000, 0.05);
     last = now;
     if (document.hidden || reading || contextLost) return;
+
+    // Adaptive Quality Governor: steps down DPR/bumpMap/shadows if frame times lag
+    if (!stopped && now - startTime > 1500 && rawMs > 0 && rawMs < 120) {
+      avgFrameMs = avgFrameMs * 0.9 + rawMs * 0.1;
+      if (qualityTier === 0 && avgFrameMs > 24) {
+        if (slowSince === 0) slowSince = now;
+        else if (now - slowSince > 1500) {
+          qualityTier = 1;
+          host.dataset.quality = "balanced";
+          renderer.setPixelRatio(
+            Math.min(devicePixelRatio, mobile ? 1.0 : 1.15),
+          );
+          matteMats.forEach((m) => {
+            if (m.bumpMap) {
+              m.bumpMap = null;
+              m.needsUpdate = true;
+            }
+          });
+          slowSince = 0;
+          needsRender = true;
+        }
+      } else if (qualityTier === 1 && avgFrameMs > 30) {
+        if (slowSince === 0) slowSince = now;
+        else if (now - slowSince > 1500) {
+          qualityTier = 2;
+          host.dataset.quality = "performance";
+          renderer.setPixelRatio(Math.min(devicePixelRatio, 1.0));
+          sun.castShadow = false;
+          renderer.shadowMap.enabled = false;
+          slowSince = 0;
+          needsRender = true;
+        }
+      } else {
+        slowSince = 0;
+      }
+    }
+
+    const activeHover =
+      inside >= 0
+        ? inside
+        : externalHoverPlace >= 0
+          ? externalHoverPlace
+          : hoveredPlace;
+    const presetCheck = SKY_PRESETS[currentMood];
+
+    // Demand-driven sleep when paused: skip redundant WebGL renders once settled
+    if (stopped && !needsRender) {
+      const cameraSettled =
+        Math.abs(targetYaw - yaw) < 1e-4 &&
+        Math.abs(targetPitch - pitch) < 1e-4 &&
+        Math.abs(zoomTarget - zoom) < 1e-4 &&
+        focus.distanceToSquared(focusTarget) < 1e-6 &&
+        Math.abs(velocityYaw) < 1e-5;
+      const skySettled =
+        Math.abs(presetCheck.nightFactor - skyCurrent.night) < 1e-3 &&
+        Math.abs(presetCheck.auroraFactor - skyCurrent.aurora) < 1e-3 &&
+        Math.abs(presetCheck.hemiInt - skyCurrent.hemiInt) < 1e-3 &&
+        Math.abs(presetCheck.sunInt - skyCurrent.sunInt) < 1e-3;
+      const hoverSettled = placeHoverLift.every(
+        (v, idx) =>
+          Math.abs((idx === activeHover && inside < 0 ? 0.36 : 0) - v) < 1e-3,
+      );
+      const sproutsSettled = sprouts.every((s) => 1 - s.scale < 1e-3);
+      if (cameraSettled && skySettled && hoverSettled && sproutsSettled) {
+        return;
+      }
+    }
 
     const smooth = reduced.matches ? 1 : 1 - Math.exp(-dt * 9.2);
     const skyLerp = reduced.matches ? 1 : 1 - Math.exp(-dt * 3.4);
@@ -3545,11 +3664,12 @@ export function createWorld(
         hoveredPlace = nextHover;
         options.hover?.(nextHover);
         if (nextHover >= 0) options.sfx?.("hover");
+        needsRender = true;
       }
     }
 
     if (!drag && !reduced.matches) {
-      targetYaw += velocityYaw;
+      targetYaw += velocityYaw * dt * 60;
       velocityYaw *= Math.exp(-dt * 6.5);
     }
 
@@ -3563,11 +3683,11 @@ export function createWorld(
       const progress = Math.min(rideTime / tourDuration, 1);
       const prevBx = balloon.position.x;
       const prevBz = balloon.position.z;
-      const curvePt = tourCurve.getPointAt(progress % 1);
+      tourCurve.getPointAt(progress % 1, tmpPt);
       balloon.position.set(
-        curvePt.x,
-        curvePt.y + Math.sin(progress * Math.PI * 6) * 0.42,
-        curvePt.z,
+        tmpPt.x,
+        tmpPt.y + Math.sin(progress * Math.PI * 6) * 0.42,
+        tmpPt.z,
       );
       const vx = (balloon.position.x - prevBx) / Math.max(dt, 0.001);
       const vz = (balloon.position.z - prevBz) / Math.max(dt, 0.001);
@@ -3721,8 +3841,10 @@ export function createWorld(
       focus.z + Math.cos(effYaw) * Math.cos(effPitch) * 62,
     );
     camera.lookAt(focus);
-    camera.zoom = zoom;
-    camera.updateProjectionMatrix();
+    if (Math.abs(camera.zoom - zoom) > 1e-5) {
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
+    }
 
     // Airship Dock Float & Propeller Spin
     if (!riding && !piloting) {
@@ -3757,10 +3879,8 @@ export function createWorld(
 
     // Parachute Seed Pod descent
     if (seedPodActive) {
-      seedPod.position.lerp(
-        new T.Vector3(seedPodTarget.x, seedPod.position.y, seedPodTarget.z),
-        dt * 3,
-      );
+      tmpSeedTarget.set(seedPodTarget.x, seedPod.position.y, seedPodTarget.z);
+      seedPod.position.lerp(tmpSeedTarget, dt * 3);
       seedPod.position.y -= dt * 5.2;
       seedPod.rotation.y += dt * 2.5;
       seedPod.rotation.z = Math.sin(time * 5) * 0.18;
@@ -3780,12 +3900,6 @@ export function createWorld(
     }
 
     // Island buoyancy & contraption timers
-    const activeHover =
-      inside >= 0
-        ? inside
-        : externalHoverPlace >= 0
-          ? externalHoverPlace
-          : hoveredPlace;
     placeGroups.forEach((g, i) => {
       if (contraptionTimers[i] > 0) {
         contraptionTimers[i] = Math.max(0, contraptionTimers[i] - dt);
@@ -3802,18 +3916,21 @@ export function createWorld(
       const highlighted = route.places.some(
         (idx) => idx === activeHover || contraptionTimers[idx] > 0,
       );
+      const visible =
+        !reduced.matches && (highlighted || skyCurrent.night > 0.25);
+      bs.mesh.visible = visible;
+      if (!visible) return;
       const speed = highlighted ? 0.42 : 0.15;
       const u = (time * speed + bs.offset + bs.routeIdx * 0.19) % 1;
-      bs.mesh.position.copy(route.curve.getPointAt(u));
+      route.curve.getPointAt(u, tmpPt);
+      bs.mesh.position.copy(tmpPt);
       bs.mesh.scale.setScalar(highlighted ? 0.13 : 0.07);
-      bs.mesh.visible =
-        !reduced.matches && (highlighted || skyCurrent.night > 0.25);
     });
     if (cableCar && cableCarCurve && !reduced.matches) {
       const uCab = 0.08 + (Math.sin(time * 0.32) * 0.5 + 0.5) * 0.84;
-      const cp = cableCarCurve.getPointAt(uCab);
+      cableCarCurve.getPointAt(uCab, tmpPt);
       const sag = Math.sin(uCab * Math.PI) * -0.35;
-      cableCar.position.set(cp.x, cp.y + 0.82 + sag, cp.z);
+      cableCar.position.set(tmpPt.x, tmpPt.y + 0.82 + sag, tmpPt.z);
       cableCar.rotation.z = Math.cos(time * 0.32) * 0.06;
     }
 
@@ -4140,16 +4257,16 @@ export function createWorld(
     }
     train.forEach((w, idx) => {
       const u = (trainProgress - idx * 0.021 + 1) % 1;
-      const pos = skyRailCurve.getPointAt(u);
-      const ahead = skyRailCurve.getPointAt((u + 0.006) % 1);
-      w.position.copy(pos);
-      w.lookAt(ahead);
+      skyRailCurve.getPointAt(u, tmpPt);
+      skyRailCurve.getPointAt((u + 0.006) % 1, tmpAhead);
+      w.position.copy(tmpPt);
+      w.lookAt(tmpAhead);
     });
     smoke.forEach((m, idx) => {
       const age = (time * (0.78 + trainBoost * 0.6) + idx / 8) % 1;
       const uSmoke = (trainProgress - age * 0.032 + 1) % 1;
-      const sp = skyRailCurve.getPointAt(uSmoke);
-      m.position.set(sp.x, sp.y + 1.05 + age * 2.1, sp.z);
+      skyRailCurve.getPointAt(uSmoke, tmpPt);
+      m.position.set(tmpPt.x, tmpPt.y + 1.05 + age * 2.1, tmpPt.z);
       m.scale.setScalar(0.09 + age * 0.32);
       m.visible = age < 0.87;
     });
@@ -4165,8 +4282,8 @@ export function createWorld(
       mb.object.scale.set(s, s * 0.72, s);
     });
 
-    // Fireflies / Pollen motes
-    if (!reduced.matches) {
+    // Fireflies / Pollen motes (skip GPU vertex uploads when paused)
+    if (!reduced.matches && !stopped) {
       const posAttr = moteGeo.getAttribute("position") as T.BufferAttribute;
       for (let i = 0; i < moteCount; i++) {
         const b = moteBase[i];
@@ -4262,10 +4379,8 @@ export function createWorld(
     auroraGroup.visible = skyCurrent.aurora > 0.01;
     windMat.opacity = 0.13 + skyCurrent.aurora * 0.16;
 
-    windows.forEach((w) => {
-      (w.material as T.MeshStandardMaterial).emissiveIntensity =
-        0.18 + skyCurrent.night * 2.15;
-    });
+    glowWindowMat.emissiveIntensity = 0.18 + skyCurrent.night * 2.15;
+    beaconGlowMat.emissiveIntensity = 0.34 + skyCurrent.night * 2.15;
     lanternHalos.forEach((lh) => {
       if (lh.sprite !== burnerGlow) {
         lh.sprite.material.opacity = 0.06 + skyCurrent.night * lh.maxOpacity;
@@ -4285,6 +4400,12 @@ export function createWorld(
     }
 
     renderer.render(scene, camera);
+    needsRender = false;
+    const dc = String(renderer.info.render.calls);
+    if (prevDrawCalls !== dc) {
+      prevDrawCalls = dc;
+      host.dataset.drawCalls = dc;
+    }
 
     // Projected jewel landmark pins
     for (let i = 0; i < places.length; i++) {
@@ -4366,6 +4487,7 @@ export function createWorld(
       targetPitch = 0.56;
       velocityYaw = 0;
       zoomTarget = mobile ? 2.95 : 2.85;
+      needsRender = true;
     },
     home() {
       leaveIslandState();
@@ -4379,27 +4501,50 @@ export function createWorld(
       piloting = false;
       airshipVel.set(0, 0, 0);
       options.rideEnd();
+      needsRender = true;
     },
     pan: panCameraBy,
     highlight(index: number) {
       externalHoverPlace = index;
+      needsRender = true;
     },
-    triggerContraption,
-    ride: startRide,
-    pilot: engageManualPilot,
-    boost: boostAirship,
-    dropSeed: dropAirshipSeed,
+    triggerContraption(index: number) {
+      needsRender = true;
+      triggerContraption(index);
+    },
+    ride() {
+      needsRender = true;
+      return startRide();
+    },
+    pilot(forward: number, right: number) {
+      needsRender = true;
+      engageManualPilot(forward, right);
+    },
+    boost() {
+      needsRender = true;
+      boostAirship();
+    },
+    dropSeed() {
+      needsRender = true;
+      dropAirshipSeed();
+    },
     isRiding: () => riding || piloting,
     setMood(mood: SkyMood) {
       currentMood = mood;
+      needsRender = true;
     },
     getMood: () => currentMood,
     night(value: boolean) {
       currentMood = value ? "evening" : "day";
+      needsRender = true;
     },
-    summonMeteors: () => launchMeteorShower(7),
+    summonMeteors() {
+      needsRender = true;
+      launchMeteorShower(7);
+    },
     run(value: boolean) {
       stopped = !value;
+      needsRender = true;
       if (!value && (riding || piloting)) {
         riding = false;
         piloting = false;
@@ -4408,6 +4553,7 @@ export function createWorld(
     },
     pause(value: boolean) {
       reading = value;
+      if (!value) needsRender = true;
     },
     plant() {
       riding = false;
@@ -4422,8 +4568,10 @@ export function createWorld(
       plant(
         new T.Vector3(p.x + Math.sin(a) * r, p.y + 0.22, p.z + Math.cos(a) * r),
       );
+      needsRender = true;
     },
     celebrate() {
+      needsRender = true;
       if (reduced.matches) return;
       whaleTime = 0;
       celebration = 5.5;
