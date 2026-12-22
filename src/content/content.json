@@ -791,7 +791,7 @@
                      {
                          "id":  "proj-inventory-classifier",
                          "title":  "Inventory Bin Classification",
-                         "oneLine":  "ResNet-50 transfer learning on 10,000+ warehouse images, tuned with SageMaker and served from a live endpoint.",
+                         "oneLine":  "ResNet-50 transfer learning on 10,000+ warehouse images, tuned with SageMaker and served from a real-time endpoint.",
                          "description":  "A computer vision pipeline that classifies how many items are in a warehouse bin. Splits are deterministic and stored as S3 ImageFolder channels. SageMaker Bayesian tuning with 2-instance distributed training on managed spot instances improved macro-F1 by about 22% over the baseline, and the model is served through a real-time endpoint with a custom PyTorch handler and an AWS Lambda in front.",
                          "tags":  "Computer Vision;MLOps",
                          "stack":  "Python;PyTorch;ResNet-50;Amazon SageMaker;AWS Lambda;AWS S3;Docker",

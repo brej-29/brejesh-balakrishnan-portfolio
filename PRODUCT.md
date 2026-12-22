@@ -1,16 +1,9 @@
 # Product
 
-## Platform
-web
+**Purpose.** Get people of any background to play for a few minutes and leave knowing who Brejesh is, what he works on, and that he publishes what missed.
 
-## Purpose
-An experimental portfolio for Brejesh Balakrishnan, separate from his current portfolio. The user explicitly delegates all creative and architecture decisions. Success means an unusual, tactile, immediately understandable interactive experience.
+**Visitors.** Curious people who tear. Busy people who press "Just read it", or simply read the CV that is already in front of them. Both reach every project, job, certificate and contact link.
 
-## Content truth
-AI Engineer at Cloud202 since September 2026, focused on agentic AI, safety and evaluation. Source files: content.updated.xlsx, Brejesh_Portfolio_Brief.md and resume.pdf. The brief resolves known resume inaccuracies. No job-search language, invented metrics or private projects. First person, plain language, no em dashes.
+**Content truth.** `content.updated.xlsx`, then `Brejesh_Portfolio_Brief.md`. No job-search language, no invented metrics, no private projects.
 
-## Constraints
-Work only on experiment/kinetic-observatory. Keep main untouched. No conventional navbar, static hero, scrolling card grids, terminal aesthetics or floating wireframe spheres. Preserve easy access to projects, career, credentials and contact. Responsive, keyboard-operable and reduced-motion friendly.
-
-## Stack
-Existing Vite, TypeScript, Three.js; architecture delegated by the user.
+**Constraints.** Fast on a mid-range phone, keyboard operable, readable without JavaScript, free to host.

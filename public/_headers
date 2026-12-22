@@ -14,7 +14,7 @@
 /resume.pdf
   Cache-Control: public, max-age=86400
 
-/og.png
+/og.jpg
   Cache-Control: public, max-age=86400
 
 /favicon.svg
@@ -22,3 +22,12 @@
 
 /brejesh-balakrishnan.vcf
   Cache-Control: public, max-age=86400
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/grain.webp
+  Cache-Control: public, max-age=604800
+
+/wall.webp
+  Cache-Control: public, max-age=604800

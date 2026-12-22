@@ -32,5 +32,5 @@ foreach ($sheet in $book.workbook.sheets.sheet) {
   $result[$sheet.name] = $rows
 }
 $zip.Dispose()
-$result | ConvertTo-Json -Depth 12 | Set-Content -Encoding UTF8 (Join-Path $PSScriptRoot '../src/content/exhibition.json')
-Write-Output 'Imported workbook into src/content/exhibition.json'
+$result | ConvertTo-Json -Depth 12 | Set-Content -Encoding UTF8 (Join-Path $PSScriptRoot '../src/content/content.json')
+Write-Output 'Imported workbook into src/content/content.json'

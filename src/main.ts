@@ -1,1225 +1,534 @@
-import "@fontsource-variable/archivo/wdth.css";
-import "@fontsource/ibm-plex-mono/400.css";
-import "./styles/exhibition.css";
-import "./styles/world.css";
-import archive from "./content/exhibition.json";
-import { createWorld } from "./exhibition/world";
-import {
-  places,
-  placeForProject,
-  projectCallouts,
-  type SkyMood,
-} from "./exhibition/places";
-import { ElsewhereAudio } from "./exhibition/audio";
-import {
-  labForProjectId,
-  renderEvidenceTab,
-  renderLabsTab,
-  type LabId,
-} from "./exhibition/labs";
+import { bills } from "./bills";
+import { grain } from "./print";
+import * as sound from "./sound";
+import { calm, drop, hooks, sheets, start, strike, tally, wake, type Sheet } from "./tear";
 
-const projects = [...archive.Projects].sort((a, b) => +a.order - +b.order);
-const profile = archive.Profile[0];
-const audio = new ElsewhereAudio();
+const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
+const all = <T extends HTMLElement>(q: string) => [...document.querySelectorAll<T>(q)];
+const billOf = (id: string) => bills.find((b) => b.id === id)!;
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-const esc = (s: unknown) =>
-  String(s ?? "").replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ]!,
-  );
-const split = (s: string) => s.split(";").filter(Boolean);
-const icon = (name: string) => {
-  const paths: Record<string, string> = {
-    next: "M5 12h14m-6-6 6 6-6 6",
-    prev: "M19 12H5m6-6-6 6 6 6",
-    out: "M7 17 17 7M7 7h10v10",
-    close: "m6 6 12 12M6 18 18 6",
-    book: "M4 4h7v16H4zM13 4h7v16h-7",
-    search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4.35-4.35",
-    spark: "m13 2-8 11h6l-1 9 9-12h-6z",
-    play: "m9 5 10 7-10 7z",
-    pause: "M8 5v14M16 5v14",
-    sound: "M4 10h4l5-5v14l-5-5H4zM17 8q6 4 0 8",
-    soundOff: "M4 10h4l5-5v14l-5-5H4zM17 9l5 6m0-6-5 6",
-  };
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name] || paths.out}"/></svg>`;
-};
-const link = (url: string | null, label: string) =>
-  url && /^(https:\/\/|mailto:)/.test(url)
-    ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}${icon("out")}</a>`
-    : "";
+/* ---------- the notice, which has opinions ---------- */
 
-const MOOD_ORDER: SkyMood[] = ["day", "sunset", "evening", "aurora"];
-
-const app = document.querySelector<HTMLDivElement>("#app")!;
-app.innerHTML = `
-<a class="skip" href="#open-catalog">Skip to the projects</a>
-<main class="elsewhere mood-day" aria-label="Elsewhere, an interactive sky world by Brejesh Balakrishnan">
-  <div class="sky-atmosphere" aria-hidden="true"></div>
-  <div class="sky-sunset-layer" aria-hidden="true"></div>
-  <div class="sky-evening-layer" aria-hidden="true"></div>
-  <div class="sky-aurora-layer" aria-hidden="true"></div>
-  <div class="sky-sun" aria-hidden="true"><span class="sun-crescent"></span></div>
-  <div class="sky-stars" aria-hidden="true">${Array.from({ length: 56 }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;top:${(i * 23 + 5) % 72}%;width:${i % 4 === 0 ? 3 : 2}px;height:${i % 4 === 0 ? 3 : 2}px;--twinkle-delay:${((i * 0.37) % 3.6).toFixed(2)}s"></i>`).join("")}</div>
-  <div class="sky-grain" aria-hidden="true"></div>
-
-  <div class="world-heading" aria-hidden="true">
-    <h1>elsewhere<span>.</span></h1>
-  </div>
-
-  <button class="maker-mark" id="about" aria-label="About Brejesh Balakrishnan">
-    <span class="maker-seal">b.</span>
-    <span class="maker-copy">
-      <strong>Brejesh Balakrishnan <i class="live-dot" aria-hidden="true"></i></strong>
-      <small>AI Engineer · Agent Safety &amp; Evaluation</small>
-    </span>
-  </button>
-
-  <div class="top-right-dock">
-    <button id="open-palette" class="icon-pill" aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)">
-      ${icon("search")}
-    </button>
-    <button id="open-catalog" class="guide-button">
-      ${icon("book")}
-      <span>Field guide</span>
-    </button>
-  </div>
-
-  <div id="world" data-destination="map" data-flight="docked" aria-label="Interactive 3D multi-biome sky world. Drag to orbit, Shift-drag or right-drag to pan, scroll to zoom, click ground to plant blooms, or click the airship to fly."></div>
-
-  <div class="place-labels" aria-label="Islands in Elsewhere">
-    ${places
-      .map(
-        (p, i) =>
-          `<button class="place-label" data-place="${i}" aria-label="Visit ${p.name}: ${p.subtitle}" style="--place-color:${p.color}"><span class="pin-dot"><span class="pin-glyph" aria-hidden="true">${p.glyph}</span></span><span class="label-text">${esc(p.name)}</span></button>`,
-      )
-      .join("")}
-  </div>
-
-  <section id="island-bar" class="island-bar" aria-labelledby="room-title" hidden>
-    <div class="island-bar-title">
-      <span id="room-emblem" class="island-bar-glyph" aria-hidden="true">✦</span>
-      <div>
-        <h2 id="room-title" tabindex="-1"></h2>
-        <span id="room-sub"></span>
-      </div>
-    </div>
-    <div class="island-bar-actions">
-      <button type="button" id="island-primary" class="bar-primary">Projects (3)</button>
-      <button type="button" id="island-lab" class="bar-secondary" hidden>Try lab</button>
-      <button type="button" id="room-contraption" class="bar-icon" aria-label="Trigger island contraption" title="Trigger island contraption">${icon("spark")}</button>
-      <button type="button" id="leave-island" class="bar-secondary" aria-label="Back to full map">← Map</button>
-    </div>
-  </section>
-
-  <div class="world-dock" role="toolbar" aria-label="World controls">
-    <div class="dock-skies" role="group" aria-label="Sky mood">
-      <button type="button" data-mood="day" aria-pressed="true" aria-label="Sunlit sky" title="Sunlit sky">☀</button>
-      <button type="button" data-mood="sunset" aria-pressed="false" aria-label="Golden sunset" title="Golden sunset">◐</button>
-      <button type="button" data-mood="evening" aria-pressed="false" aria-label="Starlit evening" title="Starlit evening">☾</button>
-      <button type="button" data-mood="aurora" aria-pressed="false" aria-label="Aurora Borealis" title="Aurora Borealis">✦</button>
-    </div>
-    <button type="button" id="mobile-sky" class="dock-icon mobile-sky-btn" aria-label="Cycle sky mood (currently Sunlit)" title="Cycle sky mood">☀</button>
-    <span class="dock-sep" aria-hidden="true"></span>
-    <button id="ride" class="dock-pill" aria-pressed="false" title="Fly the airship (or press WASD)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 4-4 8-4 8h-4S6 12 6 8Z M9 3c-2 5 1 13 1 13m5-13c2 5-1 13-1 13m-4 2h4v4h-4z"/></svg>
-      <span>Fly</span>
-    </button>
-    <div id="flight-inline" class="flight-inline" hidden>
-      <button type="button" id="hud-boost" class="dock-chip" title="Burner boost (Space)">Boost</button>
-      <button type="button" id="hud-seed" class="dock-chip" title="Drop flower seed (F)">Drop seed</button>
-    </div>
-    <button id="plant" class="dock-icon" aria-label="Plant a flower" title="Plant a flower">✿</button>
-    <button id="open-passport" class="dock-pill passport-trigger" aria-label="Open Wanderer's Passport (0 of 7 stamps)" title="Wanderer's Passport">
-      <span aria-hidden="true">✦</span>
-      <span id="stamp-count">0 / 7</span>
-    </button>
-    <span class="dock-sep" aria-hidden="true"></span>
-    <button id="home" class="dock-icon" aria-label="Reset world view" title="Reset world view (H)">⌖</button>
-    <button id="motion" class="dock-icon" aria-label="Pause motion" aria-pressed="false" title="Pause or resume motion">${icon("pause")}</button>
-    <button id="sound" class="dock-icon" aria-label="Enable sound" aria-pressed="false" title="Toggle sound">${icon("soundOff")}</button>
-    <button id="instructions" class="dock-icon" aria-label="Controls help" title="Controls">?</button>
-  </div>
-
-  <nav class="fallback-destinations" aria-label="Island destinations">
-    ${places
-      .map(
-        (p, i) =>
-          `<button type="button" data-fallback-place="${i}" style="--place-color:${p.color}"><span>${p.glyph}</span> ${esc(p.name)}</button>`,
-      )
-      .join("")}
-  </nav>
-</main>
-
-<dialog id="catalog" aria-labelledby="catalog-title">
-  <div class="catalog-shell">
-    <div class="catalog-head">
-      <span class="catalog-mark">ELSEWHERE / FIELD GUIDE</span>
-      <button id="close" aria-label="Close field guide">${icon("close")}</button>
-    </div>
-    <div class="catalog-body">
-      <aside class="catalog-index">
-        <h2 id="catalog-title">Notes from<br>elsewhere.</h2>
-        <p>AI agents, guardrails &amp; pre-registered evaluations.</p>
-        <div class="tabs" role="group" aria-label="Field guide sections">
-          <button data-tab="projects">Projects <span>15</span></button>
-          <button data-tab="labs">Interactive labs <span>05</span></button>
-          <button data-tab="evidence">Evidence &amp; misses <span>12</span></button>
-          <button data-tab="experience">Career <span>06</span></button>
-          <button data-tab="credentials">Credentials <span>10</span></button>
-          <button data-tab="about">The person</button>
-          <button data-tab="passport">Passport <span id="tab-stamp-count">0/7</span></button>
-          <button data-tab="contact">Contact</button>
-        </div>
-        <span class="index-footer">Brejesh Balakrishnan<br>AI Engineer · Cloud202</span>
-      </aside>
-      <div id="catalog-content" tabindex="-1"></div>
-    </div>
-  </div>
-</dialog>
-
-<dialog id="palette" aria-labelledby="palette-title">
-  <div class="palette-shell">
-    <div class="palette-top">
-      ${icon("search")}
-      <input id="palette-input" type="search" placeholder="Jump to an island, project, lab, sky, or contact..." autocomplete="off" aria-labelledby="palette-title" />
-      <span id="palette-title" class="sr-only">Quick jump command palette</span>
-      <button type="button" id="palette-close" aria-label="Close quick jump">ESC</button>
-    </div>
-    <div id="palette-results" class="palette-results" role="listbox"></div>
-  </div>
-</dialog>
-
-<dialog id="welcome" aria-labelledby="welcome-title">
-  <div class="welcome-paper">
-    <div class="welcome-head-row">
-      <h2 id="welcome-title">Controls</h2>
-      <button type="button" id="close-welcome" class="icon-close" aria-label="Close controls">${icon("close")}</button>
-    </div>
-    <ul class="controls-list">
-      <li><strong>Orbit, pan &amp; zoom</strong><span>Drag to orbit, <kbd>Shift</kbd>+drag or right-drag (or arrow keys) to pan, scroll to zoom. Press <kbd>H</kbd> to reset.</span></li>
-      <li><strong>Step onto an island</strong><span>Click any island or pin to frame it, then click the landmark itself to run its contraption.</span></li>
-      <li><strong>Fly the airship</strong><span>Click the balloon (or press <kbd>WASD</kbd>), <kbd>Space</kbd> to boost, <kbd>F</kbd> to drop flower seeds.</span></li>
-      <li><strong>Plant &amp; skies</strong><span>Tap any grass to grow blooms. Press <kbd>M</kbd> to cycle skies, <kbd>Ctrl+K</kbd> to search.</span></li>
-    </ul>
-    <div class="welcome-actions">
-      <button id="begin-wandering">Resume exploring</button>
-      <button id="welcome-guide">Open Field Guide</button>
-    </div>
-  </div>
-</dialog>
-<div id="toast" role="status" aria-live="polite"></div>`;
-
-const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
-  document.getElementById(id) as T;
-
-let selectedProject = 0;
-let activePlace = -1;
-let projectFilterPlace = -1;
-let activeLabId: LabId = "guardrail";
-let sound = false;
-let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let skyMood: SkyMood = "day";
-let world: ReturnType<typeof createWorld> | undefined;
-let toastTimer = 0;
-const visited = new Set<number>();
-
-/** Used strictly for accessibility notices (e.g. reduced-motion flight explanation), never routine actions. */
-function notice(text: string) {
-  clearTimeout(toastTimer);
-  const toast = $("toast");
-  toast.textContent = text;
-  toast.classList.add("show");
-  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3600);
+const say = $("#say"), said = new Set<string>();
+let quietUntil = 0;
+function tell(line: string, hold = 2600) {
+  if (say.textContent === line) return;
+  say.textContent = line;
+  quietUntil = performance.now() + hold;
+  if (!calm) say.animate([{ transform: "rotate(-1.6deg) scale(1.035)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
 }
+const once = (key: string, line: string, hold?: number) => !said.has(key) && (said.add(key), tell(line, hold), true);
 
-function syncHoverUI(index: number) {
-  document
-    .querySelectorAll<HTMLElement>("[data-place]")
-    .forEach((el) =>
-      el.classList.toggle("is-hovered", +el.dataset.place! === index),
-    );
-}
+const opened = new Set<string>(), confessed = new Set<string>(), tested = new Set<string>();
+const steps: [number, string][] = [
+  [1, "YOU TOUCHED IT."],
+  [2, "PLEASE STOP."],
+  [4, "THAT WAS THE GOOD PAPER."],
+  [7, "FINE. IT WAS BORING ANYWAY."],
+  [12, "YOU'RE GOOD AT THIS."],
+  [20, "THE POSTERS COME OFF TOO, YOU KNOW."],
+  [34, "I'M PUTTING THIS ON YOUR CV."],
+  [55, "SOMEBODY HAS TO SWEEP THIS UP."],
+];
 
-function stampPassport(index: number): boolean {
-  const fresh = !visited.has(index);
-  visited.add(index);
+/* ---------- paper ---------- */
 
-  document.querySelectorAll<HTMLElement>("[data-place]").forEach((b) => {
-    const idx = +b.dataset.place!;
-    b.classList.toggle("visited", visited.has(idx));
-  });
+const stage = $("#wall");
+const cellOf = (id: string) => document.getElementById(id)!;
+const part = (id: string, layer: 1 | 2) => sheets.find((s) => s.id === id && s.layer === layer)!;
 
-  $("stamp-count").textContent = `${visited.size} / ${places.length}`;
-  $("tab-stamp-count").textContent = `${visited.size}/${places.length}`;
-  $("open-passport").setAttribute(
-    "aria-label",
-    `Open Wanderer's Passport (${visited.size} of ${places.length} stamps)`,
-  );
-  $("open-passport").classList.toggle(
-    "complete",
-    visited.size === places.length,
-  );
-
-  if (fresh) {
-    $("open-passport").classList.remove("pulse");
-    void $("open-passport").offsetWidth;
-    $("open-passport").classList.add("pulse");
-
-    if (visited.size === places.length) {
-      world?.celebrate();
-      audio.playCelebration();
-    } else {
-      audio.playIsland(index, true);
-    }
-  }
-  return fresh;
-}
-
-function visit(index: number) {
-  activePlace = index;
-  const fresh = stampPassport(index);
-  if (!fresh) audio.playIsland(index, false);
-
-  document.querySelectorAll<HTMLElement>("[data-place]").forEach((b) => {
-    b.setAttribute("aria-pressed", String(+b.dataset.place! === index));
-  });
-
-  world?.visit(index);
-  showIslandBar(index);
-}
-
-function showIslandBar(index: number) {
-  const place = places[index];
-  const bar = $("island-bar");
-  bar.hidden = false;
-  bar.style.setProperty("--room-color", place.color);
-  document.querySelector(".elsewhere")!.classList.add("inside-island");
-
-  $("room-emblem").textContent = place.glyph;
-  $("room-title").textContent = place.name;
-  $("room-sub").textContent = place.subtitle;
-  $("room-contraption").setAttribute("aria-label", place.contraptionLabel);
-  $("room-contraption").setAttribute("title", place.contraptionLabel);
-
-  const primary = $<HTMLButtonElement>("island-primary");
-  const labBtn = $<HTMLButtonElement>("island-lab");
-
-  if (index < 5) {
-    primary.textContent = `Projects (${place.projects.length})`;
-    primary.onclick = () => {
-      projectFilterPlace = index;
-      openCatalog("projects");
-    };
-    labBtn.hidden = !place.labId;
-    if (place.labId) {
-      labBtn.onclick = () => {
-        activeLabId = place.labId as LabId;
-        openCatalog("labs");
-      };
-    }
-  } else if (index === 5) {
-    primary.textContent = `Career (${archive.Experience.length})`;
-    primary.onclick = () => openCatalog("experience");
-    labBtn.hidden = true;
-  } else {
-    primary.textContent = `Credentials (${archive.Certificates.length})`;
-    primary.onclick = () => openCatalog("credentials");
-    labBtn.hidden = true;
-  }
-
-  if (!dialog.open) $("room-title").focus({ preventScroll: true });
-}
-
-function leaveRoom() {
-  $("island-bar").hidden = true;
-  document.querySelector(".elsewhere")!.classList.remove("inside-island");
-  document
-    .querySelectorAll<HTMLElement>("[data-place]")
-    .forEach((b) => b.setAttribute("aria-pressed", "false"));
-}
-
-function leaveIsland() {
-  const prev = activePlace;
-  activePlace = -1;
-  leaveRoom();
-  world?.home();
-  if (prev >= 0) {
-    document
-      .querySelector<HTMLButtonElement>(`[data-place="${prev}"]`)
-      ?.focus();
-  }
-}
-
-$("leave-island").onclick = leaveIsland;
-$("room-contraption").onclick = () => {
-  if (activePlace >= 0) world?.triggerContraption(activePlace);
-};
-
-// =========================================================================
-// SKY MOODS
-// =========================================================================
-const MOOD_GLYPH: Record<SkyMood, { glyph: string; name: string }> = {
-  day: { glyph: "☀", name: "Sunlit" },
-  sunset: { glyph: "◐", name: "Sunset" },
-  evening: { glyph: "☾", name: "Evening" },
-  aurora: { glyph: "✦", name: "Aurora" },
-};
-
-function applySkyMood(mood: SkyMood, playTone = true) {
-  skyMood = mood;
-  world?.setMood(mood);
-  const root = document.querySelector(".elsewhere")!;
-  root.classList.remove(
-    "mood-day",
-    "mood-sunset",
-    "mood-evening",
-    "mood-aurora",
-  );
-  root.classList.add(`mood-${mood}`);
-  root.classList.toggle("evening", mood === "evening" || mood === "aurora");
-
-  document
-    .querySelectorAll<HTMLButtonElement>("[data-mood]")
-    .forEach((btn) =>
-      btn.setAttribute("aria-pressed", String(btn.dataset.mood === mood)),
-    );
-  $("mobile-sky").textContent = MOOD_GLYPH[mood].glyph;
-  $("mobile-sky").setAttribute(
-    "aria-label",
-    `Cycle sky mood (currently ${MOOD_GLYPH[mood].name})`,
-  );
-
-  if (playTone) audio.playMood(mood);
-}
-
-document.querySelectorAll<HTMLButtonElement>("[data-mood]").forEach((btn) => {
-  btn.onclick = () => applySkyMood(btn.dataset.mood as SkyMood, true);
-});
-$("mobile-sky").onclick = () => {
-  const nextMood =
-    MOOD_ORDER[(MOOD_ORDER.indexOf(skyMood) + 1) % MOOD_ORDER.length];
-  applySkyMood(nextMood, true);
-};
-
-// =========================================================================
-// FIELD GUIDE DIALOG (Decoupled from 3D camera & passport state!)
-// =========================================================================
-const dialog = $<HTMLDialogElement>("catalog");
-let returnFocus: HTMLElement | null = null;
-
-function openCatalog(tab = "projects", projectIdx?: number) {
-  if (!dialog.open) returnFocus = document.activeElement as HTMLElement;
-  renderTab(tab, projectIdx);
-  if (!dialog.open) dialog.showModal();
-  world?.pause(true);
-  document.body.classList.add("reading");
-  $("catalog-content").scrollTop = 0;
-  audio.playPage();
-}
-
-function closeCatalog() {
-  dialog.close();
-}
-
-dialog.addEventListener("close", () => {
-  world?.pause(false);
-  document.body.classList.remove("reading");
-  history.replaceState(null, "", location.pathname + location.search);
-  returnFocus?.focus();
-});
-dialog.addEventListener("click", (e) => {
-  if (e.target === dialog) closeCatalog();
-});
-
-$("close").onclick = closeCatalog;
-$("open-catalog").onclick = () => {
-  projectFilterPlace = -1;
-  openCatalog("projects");
-};
-$("open-passport").onclick = () => openCatalog("passport");
-$("about").onclick = () => openCatalog("about");
-
-document.querySelectorAll<HTMLButtonElement>("[data-place]").forEach((b) => {
-  const idx = +b.dataset.place!;
-  b.onclick = () => visit(idx);
-  b.onmouseenter = () => {
-    world?.highlight(idx);
-    syncHoverUI(idx);
-  };
-  b.onmouseleave = () => {
-    world?.highlight(-1);
-    syncHoverUI(-1);
-  };
-  b.onfocus = () => {
-    world?.highlight(idx);
-    syncHoverUI(idx);
-  };
-  b.onblur = () => {
-    world?.highlight(-1);
-    syncHoverUI(-1);
-  };
-});
-
-document
-  .querySelectorAll<HTMLButtonElement>("[data-fallback-place]")
-  .forEach((b) => {
-    const idx = +b.dataset.fallbackPlace!;
-    b.onclick = () => visit(idx);
-  });
-
-document.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) => {
-  b.onclick = () => {
-    if (b.dataset.tab === "projects") projectFilterPlace = -1;
-    audio.playPage();
-    renderTab(b.dataset.tab!);
-  };
-});
-
-// =========================================================================
-// AIRSHIP FLIGHT, LIVE WASD PILOTING & DOCK CONTROLS
-// =========================================================================
-function syncRide() {
-  const riding = world?.isRiding() ?? false;
-  $("ride").setAttribute("aria-pressed", String(riding));
-  $("ride").querySelector("span")!.textContent = riding ? "Land" : "Fly";
-  document.querySelector(".elsewhere")!.classList.toggle("flying", riding);
-  $("flight-inline").hidden = !riding;
-}
-
-$("ride").onclick = () => {
-  const wasRiding = world?.isRiding() ?? false;
-  if (paused && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    paused = false;
-    syncMotion();
-  }
-  const nowRiding = world?.ride() ?? false;
-  if (nowRiding || wasRiding) {
-    activePlace = -1;
-    leaveRoom();
-  }
-  syncRide();
-};
-
-$("hud-boost").onclick = () => world?.boost();
-$("hud-seed").onclick = () => world?.dropSeed();
-$("plant").onclick = () => world?.plant();
-$("home").onclick = () => leaveIsland();
-
-function syncMotion() {
-  $("motion").innerHTML = icon(paused ? "play" : "pause");
-  $("motion").setAttribute(
-    "aria-label",
-    paused ? "Resume motion" : "Pause motion",
-  );
-  $("motion").setAttribute("aria-pressed", String(paused));
-  world?.run(!paused);
-}
-$("motion").onclick = () => {
-  paused = !paused;
-  syncMotion();
-};
-matchMedia("(prefers-reduced-motion: reduce)").addEventListener(
-  "change",
-  (e) => {
-    paused = e.matches;
-    syncMotion();
-  },
-);
-
-$("sound").onclick = () => {
-  sound = !sound;
-  audio.setEnabled(sound);
-  $("sound").setAttribute("aria-pressed", String(sound));
-  $("sound").setAttribute(
-    "aria-label",
-    sound ? "Disable sound" : "Enable sound",
-  );
-  $("sound").innerHTML = icon(sound ? "sound" : "soundOff");
-};
-
-// =========================================================================
-// QUICK-JUMP COMMAND PALETTE (Ctrl+K / Cmd+K / /)
-// =========================================================================
-const paletteDialog = $<HTMLDialogElement>("palette");
-const paletteInput = $<HTMLInputElement>("palette-input");
-const paletteResults = $("palette-results");
-
-interface PaletteItem {
-  group: string;
-  title: string;
-  sub: string;
-  keywords: string;
-  run: () => void;
-}
-
-function getPaletteItems(): PaletteItem[] {
-  return [
-    {
-      group: "Field Guide",
-      title: "All 15 Projects",
-      sub: "Filterable index with evidence & limits",
-      keywords: "projects index catalog all",
-      run: () => {
-        projectFilterPlace = -1;
-        openCatalog("projects");
-      },
-    },
-    {
-      group: "Field Guide",
-      title: "Interactive Benchmark Labs",
-      sub: "Guardrails, 2.2 ms router, planners & SQL AST",
-      keywords: "labs interactive sandbox demo test",
-      run: () => openCatalog("labs"),
-    },
-    {
-      group: "Field Guide",
-      title: "Evidence & Published Misses",
-      sub: "12 measured signals & 5 missed targets",
-      keywords: "evidence misses stats benchmarks",
-      run: () => openCatalog("evidence"),
-    },
-    {
-      group: "Field Guide",
-      title: "Contact, Resume PDF & vCard",
-      sub: "Email, social profiles & downloadable calling card",
-      keywords: "contact email vcard resume pdf Brejesh",
-      run: () => openCatalog("contact"),
-    },
-    {
-      group: "Atmosphere",
-      title: "Aurora Borealis Sky",
-      sub: "Midnight northern lights & shooting stars",
-      keywords: "aurora night stars sky",
-      run: () => {
-        applySkyMood("aurora", true);
-        world?.summonMeteors();
-      },
-    },
-    {
-      group: "Atmosphere",
-      title: "Golden Sunset Sky",
-      sub: "Warm amber dusk across the archipelago",
-      keywords: "sunset dusk golden sky",
-      run: () => applySkyMood("sunset", true),
-    },
-    ...places.map((p, idx) => ({
-      group: "Islands",
-      title: `${p.glyph} ${p.name}`,
-      sub: p.subtitle,
-      keywords: `${p.name} ${p.subtitle} island 0${idx + 1}`,
-      run: () => visit(idx),
-    })),
-    ...projects.map((p, idx) => ({
-      group: "Projects",
-      title: p.title,
-      sub: projectCallouts[p.id]?.metric ?? p.oneLine,
-      keywords: `${p.title} ${p.tags} ${p.stack} ${p.oneLine}`,
-      run: () => {
-        selectedProject = idx;
-        openCatalog("projects", idx);
-      },
-    })),
-  ];
-}
-
-let paletteActiveIdx = 0;
-let filteredPalette: PaletteItem[] = [];
-
-function renderPaletteList(q: string) {
-  const all = getPaletteItems();
-  const norm = q.trim().toLowerCase();
-  filteredPalette = norm
-    ? all.filter((it) =>
-        `${it.title} ${it.sub} ${it.keywords}`.toLowerCase().includes(norm),
-      )
-    : all.slice(0, 14);
-  paletteActiveIdx = 0;
-
-  if (!filteredPalette.length) {
-    paletteResults.innerHTML = `<p class="palette-empty">No matches. Try "Aurora", "GovBench", "Mozhi", or "Watchtower".</p>`;
-    return;
-  }
-  paletteResults.innerHTML = filteredPalette
-    .map(
-      (it, i) => `
-      <button type="button" class="palette-item ${i === paletteActiveIdx ? "is-active" : ""}" data-pidx="${i}" role="option" aria-selected="${i === paletteActiveIdx}">
-        <div>
-          <span class="palette-group">${esc(it.group)}</span>
-          <strong>${esc(it.title)}</strong>
-        </div>
-        <small>${esc(it.sub)}</small>
-      </button>`,
-    )
-    .join("");
-  paletteResults
-    .querySelectorAll<HTMLButtonElement>(".palette-item")
-    .forEach((btn) => {
-      btn.onclick = () => {
-        const chosen = filteredPalette[+btn.dataset.pidx!];
-        paletteDialog.close();
-        chosen?.run();
-      };
-    });
-}
-
-function openPalette() {
-  if (!paletteDialog.open) {
-    returnFocus = document.activeElement as HTMLElement;
-    paletteInput.value = "";
-    renderPaletteList("");
-    paletteDialog.showModal();
-    paletteInput.focus();
-  }
-}
-paletteDialog.addEventListener("close", () => {
-  if (!dialog.open) returnFocus?.focus();
-});
-paletteDialog.addEventListener("click", (e) => {
-  if (e.target === paletteDialog) paletteDialog.close();
-});
-$("open-palette").onclick = openPalette;
-$("palette-close").onclick = () => paletteDialog.close();
-paletteInput.oninput = () => renderPaletteList(paletteInput.value);
-paletteInput.addEventListener("keydown", (e) => {
-  if (!filteredPalette.length) return;
-  if (e.key === "ArrowDown") {
-    e.preventDefault();
-    paletteActiveIdx = (paletteActiveIdx + 1) % filteredPalette.length;
-  } else if (e.key === "ArrowUp") {
-    e.preventDefault();
-    paletteActiveIdx =
-      (paletteActiveIdx - 1 + filteredPalette.length) % filteredPalette.length;
-  } else if (e.key === "Enter") {
-    e.preventDefault();
-    const chosen = filteredPalette[paletteActiveIdx];
-    paletteDialog.close();
-    chosen?.run();
-    return;
-  } else {
-    return;
-  }
-  paletteResults
-    .querySelectorAll<HTMLElement>(".palette-item")
-    .forEach((el, idx) => {
-      el.classList.toggle("is-active", idx === paletteActiveIdx);
-      el.setAttribute("aria-selected", String(idx === paletteActiveIdx));
-      if (idx === paletteActiveIdx) el.scrollIntoView({ block: "nearest" });
-    });
-});
-
-// =========================================================================
-// KEYBOARD CONTROLS & WASD AIRSHIP PILOTING
-// =========================================================================
-const heldKeys = new Set<string>();
-function syncPilotFromKeys() {
-  const fwd = (heldKeys.has("w") ? 1 : 0) - (heldKeys.has("s") ? 1 : 0);
-  const right = (heldKeys.has("d") ? 1 : 0) - (heldKeys.has("a") ? 1 : 0);
-  world?.pilot(fwd, right);
-}
-
-window.addEventListener("keydown", (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-    e.preventDefault();
-    if (paletteDialog.open) paletteDialog.close();
-    else openPalette();
-    return;
-  }
-  if (
-    dialog.open ||
-    paletteDialog.open ||
-    $<HTMLDialogElement>("welcome").open ||
-    e.altKey ||
-    e.ctrlKey ||
-    e.metaKey ||
-    e.target instanceof HTMLInputElement ||
-    e.target instanceof HTMLTextAreaElement
-  )
-    return;
-
-  const lower = e.key.toLowerCase();
-  if (e.key === "/") {
-    e.preventDefault();
-    openPalette();
-    return;
-  }
-  if (["w", "a", "s", "d"].includes(lower)) {
-    if (!heldKeys.has(lower)) {
-      heldKeys.add(lower);
-      activePlace = -1;
-      leaveRoom();
-      syncPilotFromKeys();
-      syncRide();
-    }
-    return;
-  }
-  if (e.key === " ") {
-    if (world?.isRiding()) {
-      e.preventDefault();
-      world.boost();
-      return;
-    }
-    if (activePlace >= 0 && !(e.target instanceof HTMLButtonElement)) {
-      e.preventDefault();
-      world?.triggerContraption(activePlace);
-      return;
-    }
-  }
-  if (lower === "f" && world?.isRiding()) {
-    e.preventDefault();
-    world.dropSeed();
-    return;
-  }
-  if (e.key.startsWith("Arrow") && !(e.target instanceof HTMLButtonElement)) {
-    e.preventDefault();
-    const step = 42;
-    if (e.key === "ArrowLeft") world?.pan(step, 0);
-    else if (e.key === "ArrowRight") world?.pan(-step, 0);
-    else if (e.key === "ArrowUp") world?.pan(0, step);
-    else if (e.key === "ArrowDown") world?.pan(0, -step);
-    return;
-  }
-  if (lower === "m") {
-    const nextMood =
-      MOOD_ORDER[(MOOD_ORDER.indexOf(skyMood) + 1) % MOOD_ORDER.length];
-    applySkyMood(nextMood, true);
-  } else if (lower === "h" || e.key === "Escape") {
-    leaveIsland();
-  }
-});
-
-window.addEventListener("keyup", (e) => {
-  const lower = e.key.toLowerCase();
-  if (heldKeys.delete(lower)) syncPilotFromKeys();
-});
-window.addEventListener("blur", () => {
-  if (heldKeys.size) {
-    heldKeys.clear();
-    syncPilotFromKeys();
-  }
-});
-
-// =========================================================================
-// COMPACT CONTROLS HELP DIALOG
-// =========================================================================
-const welcome = $<HTMLDialogElement>("welcome");
-$("instructions").onclick = () => {
-  welcome.showModal();
-  world?.pause(true);
-};
-welcome.addEventListener("close", () => {
-  world?.pause(dialog.open);
-  $("instructions").focus();
-});
-welcome.addEventListener("click", (e) => {
-  if (e.target === welcome) welcome.close();
-});
-$("close-welcome").onclick = () => welcome.close();
-$("begin-wandering").onclick = () => welcome.close();
-$("welcome-guide").onclick = () => {
-  welcome.close();
-  projectFilterPlace = -1;
-  openCatalog("projects");
-};
-
-// =========================================================================
-// FIELD GUIDE RENDERER (Projects, Dedicated Labs, Evidence, Passport, etc.)
-// =========================================================================
-function renderTab(tab: string, project?: number) {
-  const content = $("catalog-content");
-  content.scrollTop = 0;
-  document
-    .querySelectorAll<HTMLButtonElement>("[data-tab]")
-    .forEach((b) =>
-      b.setAttribute("aria-pressed", String(b.dataset.tab === tab)),
-    );
-  history.replaceState(
-    null,
-    "",
-    `#${project !== undefined ? projects[project].id : tab}`,
-  );
-
-  if (tab === "projects" && project !== undefined) {
-    selectedProject = project;
-    const p = projects[project];
-    const pIdx = placeForProject(project);
-    const place = places[pIdx >= 0 ? pIdx : 0];
-    const callout = projectCallouts[p.id];
-    const labId = labForProjectId(p.id);
-
-    content.innerHTML = `<div class="dossier-topbar">
-      <button class="back" id="back">${icon("prev")} Projects</button>
-      <div class="dossier-top-actions">
-        ${labId ? `<button type="button" class="try-lab-link" id="dossier-open-lab">⚡ Interactive lab</button>` : ""}
-        <button type="button" class="fly-to-island" id="fly-to-island" style="--dossier-accent:${place.color}">${place.glyph} Visit ${esc(place.short)} in 3D ↗</button>
-      </div>
-    </div>
-    <article class="dossier" style="--dossier-accent:${place.color}">
-      <div class="dossier-meta">
-        <span class="folio">FIELD NOTE ${String(project + 1).padStart(2, "0")} / ${esc(p.date)}</span>
-        <span class="island-pill">${place.glyph} ${esc(place.name)}</span>
-        ${callout ? `<span class="dossier-metric-pill">${esc(callout.metric)}</span>` : ""}
-      </div>
-      <h2>${esc(p.title)}</h2>
-      <p class="standfirst">${esc(p.oneLine)}</p>
-      <div class="external-links">${link(p.github, "Source code")}${link(p.demo, project === 0 ? "Benchmark data" : "Live project")}</div>
-      <h3>What I built</h3>
-      <p>${esc(p.description)}</p>
-      <h3>Evidence &amp; limitations</h3>
-      <ul class="evidence">${split(p.highlights)
-        .map((v) => `<li>${esc(v)}</li>`)
-        .join("")}</ul>
-      <h3>Materials</h3>
-      <div class="material-pills">${split(p.stack)
-        .map((s) => `<span>${esc(s)}</span>`)
-        .join("")}</div>
-      <div class="dossier-end">
-        <button id="prev-dossier">${icon("prev")} Previous</button>
-        <span>Keep the miss in the write-up.</span>
-        <button id="next-dossier">Next project ${icon("next")}</button>
-      </div>
-    </article>`;
-
-    $("back").onclick = () => {
-      renderTab("projects");
-      content.focus();
-    };
-    if (labId) {
-      $("dossier-open-lab").onclick = () => {
-        activeLabId = labId;
-        renderTab("labs");
-        content.focus();
-      };
-    }
-    $("fly-to-island").onclick = () => {
-      returnFocus = null;
-      closeCatalog();
-      visit(pIdx >= 0 ? pIdx : 0);
-    };
-    $("prev-dossier").onclick = () => {
-      const prevIdx = (project - 1 + projects.length) % projects.length;
-      renderTab("projects", prevIdx);
-      content.focus();
-    };
-    $("next-dossier").onclick = () => {
-      const nextIdx = (project + 1) % projects.length;
-      renderTab("projects", nextIdx);
-      content.focus();
-    };
-    return;
-  }
-
-  if (tab === "projects") {
-    const islandFilters = [
-      { id: -1, label: "All 15" },
-      ...places.slice(0, 5).map((p, idx) => ({ id: idx, label: p.short })),
-    ];
-    let activeFilter = projectFilterPlace;
-    let queryText = "";
-
-    content.innerHTML = `<h2>Fifteen measured experiments.</h2>
-    <p class="intro">Agent guardrails, grounded RAG, deterministic routers, constraint planners and fine-tuned models, with both evidence and misses recorded.</p>
-    <div class="filter-bar" role="group" aria-label="Filter projects by island">${islandFilters
-      .map(
-        (f) =>
-          `<button class="filter-chip" data-filter="${f.id}" aria-pressed="${f.id === activeFilter}">${esc(f.label)}</button>`,
-      )
-      .join("")}</div>
-    <label class="search">Find a project<input id="search" type="search" placeholder="Try guardrails, MCP, RAG, ONNX, TypeScript..." autocomplete="off"></label>
-    <div id="project-list"></div>`;
-
-    const list = $("project-list");
-    const draw = () => {
-      const found = projects
-        .map((p, i) => ({ p, i, placeIdx: placeForProject(i) }))
-        .filter(({ p, placeIdx }) => {
-          if (activeFilter >= 0 && placeIdx !== activeFilter) return false;
-          if (!queryText) return true;
-          return `${p.title} ${p.tags} ${p.stack} ${p.description}`
-            .toLowerCase()
-            .includes(queryText.toLowerCase());
-        });
-      list.innerHTML = found.length
-        ? found
-            .map(({ p, i, placeIdx }) => {
-              const pl = places[placeIdx >= 0 ? placeIdx : 0];
-              const callout = projectCallouts[p.id];
-              return `<button class="project-row" data-project="${i}" style="--row-accent:${pl.color}">
-                <span class="row-num">${String(i + 1).padStart(2, "0")}</span>
-                <span class="row-body">
-                  <strong>${esc(p.title)}</strong>
-                  <small><i class="row-dot"></i>${esc(pl.short)} · ${esc(p.tags.split(";").slice(0, 2).join(" / "))}</small>
-                </span>
-                ${callout ? `<span class="row-metric">${esc(callout.metric)}</span>` : ""}
-                ${icon("out")}
-              </button>`;
-            })
-            .join("")
-        : '<p class="empty">No matching projects. Try a project name or a technology.</p>';
-      list.querySelectorAll<HTMLButtonElement>("[data-project]").forEach(
-        (b) =>
-          (b.onclick = () => {
-            selectedProject = +b.dataset.project!;
-            renderTab("projects", selectedProject);
-            content.focus();
-          }),
-      );
-    };
-    draw();
-    content
-      .querySelectorAll<HTMLButtonElement>("[data-filter]")
-      .forEach((btn) => {
-        btn.onclick = () => {
-          activeFilter = +btn.dataset.filter!;
-          projectFilterPlace = activeFilter;
-          content
-            .querySelectorAll<HTMLButtonElement>("[data-filter]")
-            .forEach((b) =>
-              b.setAttribute(
-                "aria-pressed",
-                String(+b.dataset.filter! === activeFilter),
-              ),
-            );
-          draw();
-        };
-      });
-    $<HTMLInputElement>("search").oninput = (e) => {
-      queryText = (e.target as HTMLInputElement).value;
-      draw();
-    };
-    return;
-  }
-
-  if (tab === "labs") {
-    renderLabsTab(content, activeLabId, (islandIdx) => {
-      returnFocus = null;
-      closeCatalog();
-      visit(islandIdx);
-    });
-    return;
-  }
-
-  if (tab === "evidence") {
-    renderEvidenceTab(content, archive.ExperienceStats, esc, (projId) => {
-      const idx = projects.findIndex((p) => p.id === projId);
-      if (idx >= 0) {
-        selectedProject = idx;
-        renderTab("projects", idx);
-      }
-    });
-    return;
-  }
-
-  if (tab === "passport") {
-    const done = visited.size === places.length;
-    content.innerHTML = `<h2>The Wanderer's Passport.</h2>
-      <p class="intro">${done ? "All seven islands stamped! You can summon the Celestial Sky Whale anytime below." : `Visit islands in 3D or select any stamp below (${visited.size} of ${places.length} collected).`}</p>
-      <div class="passport-grid">
-        ${places
-          .map(
-            (p, i) => `
-          <button type="button" class="passport-card ${visited.has(i) ? "is-stamped" : ""}" data-stamp="${i}" style="--place-color:${p.color}">
-            <span class="pcard-glyph" aria-hidden="true">${p.glyph}</span>
-            <div>
-              <span class="folio">ISLAND 0${i + 1} ${visited.has(i) ? "· STAMPED" : ""}</span>
-              <strong>${esc(p.name)}</strong>
-              <small>${esc(p.subtitle)}</small>
-            </div>
-            <span class="pcard-go">Visit ↗</span>
-          </button>`,
-          )
-          .join("")}
-      </div>
-      ${done ? `<div class="external-links"><button type="button" id="guide-whale" class="secondary-action">🐋 Summon the Sky Whale</button></div>` : ""}`;
-
-    content.querySelectorAll<HTMLButtonElement>("[data-stamp]").forEach((b) => {
+function setUp() {
+  for (const cell of all(".cell")) {
+    const cv = cell.querySelector<HTMLElement>("[data-cv]")!, bill = cell.querySelector<HTMLElement>("[data-bill]")!, bg = bill.style.getPropertyValue("--bg");
+    const common = { id: cell.id, gone: false, x: 0, y: 0, w: 0, h: 0 };
+    sheets.push({ ...common, el: cv, layer: 2, back: "#f3f1ea", tint: "#fdfdfb" }, { ...common, el: bill, layer: 1, back: "#f6eedd", tint: bg });
+    bill.inert = true;
+    cell.querySelector(".paint")!.setAttribute("aria-hidden", "true");
+    for (const b of cell.querySelectorAll<HTMLButtonElement>(".pull"))
       b.onclick = () => {
-        const idx = +b.dataset.stamp!;
-        returnFocus = null;
-        closeCatalog();
-        visit(idx);
+        const s = part(cell.id, b.dataset.pull === "cv" ? 2 : 1);
+        b.disabled = true;
+        byKey = true;
+        sound.wake();
+        strike(s);
       };
+  }
+  start(stage, $("#air") as HTMLCanvasElement);
+}
+let byKey = false;
+
+hooks.ripped = () => {
+  const s = steps.find(([n]) => n === tally.strips);
+  if (s) tell(s[1]);
+  for (const cv of all(".cv.inked")) cv.closest(".cell")!.querySelector<HTMLElement>("[data-bill]")!.inert = false; // buttons showing through a hole work
+  mess();
+};
+hooks.cleared = (s: Sheet) => {
+  const cell = cellOf(s.id);
+  if (s.layer === 2) {
+    opened.add(s.id);
+    const bill = cell.querySelector<HTMLElement>("[data-bill]")!;
+    bill.inert = false;
+    if (byKey) bill.querySelector<HTMLElement>(".shout")!.focus({ preventScroll: true });
+    if (billOf(s.id).toy) import("./toys").catch(() => {}); // ready before it is asked for
+    const plate = cell.querySelector<HTMLElement>(".plate");
+    if (plate) {
+      plate.tabIndex = 0;
+      plate.setAttribute("role", "button");
+      plate.onkeydown = (e) => {
+        if (e.repeat || (e.key !== "Enter" && e.key !== " ")) return;
+        e.preventDefault();
+        sound.wake();
+        strain(plate)(0, 0, true);
+      };
+    }
+    if (plate) once("plate", "THE METAL BITS DON'T COME OFF. TRY ONE.", 5000);
+    if (opened.size === bills.length) tell("THAT'S ALL OF IT. THERE'S A BROOM DOWNSTAIRS.", 9000);
+  } else {
+    confessed.add(s.id);
+    const p = cell.querySelector<HTMLElement>(".paint")!;
+    p.removeAttribute("aria-hidden");
+    if (byKey) (p.tabIndex = -1), p.focus({ preventScroll: true });
+    if (!once("wall", "NOBODY WAS MEANT TO READ THE WALL.", 4000) && performance.now() > quietUntil) tell(`${confessed.size} OF ${bills.length} CONFESSIONS FOUND.`);
+  }
+  byKey = false;
+  mess();
+};
+
+/* ---------- metal ---------- */
+
+const grumbles = ["BOLTED ON. IT'S MEASURED.", "STILL THERE.", "YOU CAN'T TEAR A MEASUREMENT.", "THE BOLTS ARE REAL. SORT OF.", "GO ON, ONE MORE."];
+let hits = 0;
+function strain(plate: HTMLElement) {
+  const loose = plate.classList.contains("loose"), id = plate.closest(".cell")!.id;
+  let far = 0;
+  return (dx: number, dy: number, done: boolean | "cancel") => {
+    const d = Math.hypot(dx, dy) || 1, give = Math.min(loose ? 16 : 6, Math.sqrt(d) * 0.6);
+    far = Math.max(far, d);
+    if (!done) {
+      plate.style.transform = `translate(${(dx / d) * give}px, ${(dy / d) * give}px) rotate(${loose ? (dx / d) * 7 : (dx / d) * 0.8}deg)`;
+      return;
+    }
+    const from = plate.style.transform || "translate(0, 2px)";
+    plate.style.transform = "";
+    if (done === "cancel") return;
+    const amp = loose ? 9 : 1.6, frames: Keyframe[] = [{ transform: from }];
+    for (let i = 1; i < 9; i++) frames.push({ transform: `rotate(${amp * Math.cos(i * Math.PI) * Math.exp(-i * 0.42)}deg)` });
+    frames.push({ transform: "none" });
+    if (!calm) plate.animate(frames, { duration: loose ? 1500 : 520, easing: "ease-out" });
+    sound.clang(+plate.style.getPropertyValue("--tone"));
+    navigator.vibrate?.([18, 30, 10]);
+    tested.add(id);
+    tell(loose ? "ONE BOLT'S MISSING. THAT'S WHY IT NEEDS BACKUP." : grumbles[hits++ % grumbles.length]);
+    mess();
+  };
+}
+hooks.solid = (x, y) => {
+  const o = stage.getBoundingClientRect();
+  const plate = all(".plate").find((p) => {
+    const r = p.getBoundingClientRect();
+    return x + o.left >= r.left && x + o.left <= r.right && y + o.top >= r.top && y + o.top <= r.bottom;
+  });
+  return plate ? strain(plate) : null;
+};
+
+/* ---------- glass ---------- */
+
+const glass = $<HTMLButtonElement>("#glass");
+interface Shard { pts: number[][]; x: number; y: number; vx: number; vy: number; r: number; vr: number; a: number }
+const shards: Shard[] = [];
+let blows = 0;
+function hitGlass(e: MouseEvent) {
+  const r = glass.getBoundingClientRect(), key = !e.detail, x = key ? r.width * 0.5 : e.clientX - r.left, y = key ? r.height * 0.45 : e.clientY - r.top;
+  sound.wake();
+  blows++;
+  if (blows < 3) {
+    let d = "";
+    for (let i = 0, n = 9; i < n; i++) {
+      let a = (i / n) * 6.28 + rand(-0.3, 0.3), px = x, py = y;
+      d += `M${x} ${y}`;
+      for (let k = 0; k < 3 + blows * 2; k++) d += `L${(px += Math.cos((a += rand(-0.35, 0.35))) * rand(14, 44))} ${(py += Math.sin(a) * rand(14, 44))}`;
+    }
+    glass.insertAdjacentHTML("beforeend", `<svg width="100%" height="100%" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-width="1.6"/><path d="${d}" transform="translate(1.4 1.4)" fill="none" stroke="#12343a" stroke-opacity=".45"/></svg>`);
+    sound.chip();
+    if (!calm) glass.animate([{ transform: "translate(2px,-1px)" }, { transform: "translate(-2px,1px)" }, { transform: "none" }], { duration: 110 });
+    tell(blows === 1 ? "HARDER." : "ONE MORE.");
+    return;
+  }
+  sound.smash();
+  navigator.vibrate?.([30, 20, 40]);
+  tell("THAT'S THE RIGHT WAY TO REACH ME.", 6000);
+  if (!calm) {
+    const cols = Math.ceil(r.width / 74), rows = Math.ceil(r.height / 64), at = Array.from({ length: (cols + 1) * (rows + 1) }, (_, i) => {
+      const c = i % (cols + 1), q = Math.floor(i / (cols + 1));
+      return [(c / cols) * r.width + (c % cols ? rand(-24, 24) : 0), (q / rows) * r.height + (q % rows ? rand(-20, 20) : 0)];
     });
-    const whaleBtn = content.querySelector<HTMLButtonElement>("#guide-whale");
-    if (whaleBtn) {
-      whaleBtn.onclick = () => {
-        closeCatalog();
-        world?.celebrate();
-        audio.playCelebration();
-      };
-    }
-    return;
-  }
-
-  if (tab === "about") {
-    content.innerHTML = `<article class="dossier">
-      <span class="folio">THE ENGINEER BEHIND THE ARCHIPELAGO</span>
-      <h2>I build AI agents.<br>Then I try to break them.</h2>
-      <p class="standfirst">I'm Brejesh Balakrishnan, an AI Engineer based in Bengaluru.</p>
-      <div class="status-pill"><span class="status-dot" aria-hidden="true"></span>${esc(profile.statusText)}</div>
-      ${split(profile.summaryBullets)
-        .map((s) => `<p>${esc(s)}</p>`)
-        .join("")}
-      <blockquote>Write the pass marks first.<br>Publish the results that missed.</blockquote>
-      <h3>Beyond the benchmark</h3>
-      <p>Tamil and Malayalam are my first languages, which is why Mozhi carries a five-step respect meter. I love chess, anime, and mechanical instruments with visible craft. At College of Engineering Guindy I ran hands-on robotics and ML workshops, built a fine-tuned BERT complaint router for Kurukshetra '23, and organized Life Pot through NSS, placing 200+ earthen water pots across campus for stray animals and birds.</p>
-      <h3>Education</h3>
-      <div class="edu-card"><strong>B.E. Electronics and Communication Engineering</strong><span>College of Engineering Guindy, Anna University, Chennai</span><small>2020 to 2024 · CGPA 8.54/10</small></div>
-      <h3>Tools I work with</h3>
-      ${[...new Set(archive.Skills.map((s) => s.category))]
-        .map(
-          (c, i) =>
-            `<details${i === 0 ? " open" : ""}><summary>${esc(c)}</summary><div class="material-pills">${archive.Skills.filter(
-              (s) => s.category === c,
-            )
-              .map((s) => `<span>${esc(s.name)}</span>`)
-              .join("")}</div></details>`,
-        )
-        .join("")}
-      <div class="external-links"><a href="${import.meta.env.BASE_URL}resume.pdf" target="_blank" rel="noopener">Read my resume ${icon("out")}</a></div>
-    </article>`;
-    return;
-  }
-
-  if (tab === "experience") {
-    content.innerHTML = `<h2>Field history.</h2>
-    <p class="intro">Six chapters of production engineering, agent governance and applied ML.</p>
-    <div class="timeline">${archive.Experience.map(
-      (e) =>
-        `<article class="history-entry"><span class="folio">${esc(e.dates)}</span><h3>${esc(e.company)}</h3><p class="role">${esc(e.role)} · ${esc(e.location)}</p><ul>${split(
-          e.bullets,
-        )
-          .map((b) => `<li>${esc(b)}</li>`)
-          .join("")}</ul><div class="material-pills">${split(e.techStack)
-          .map((s) => `<span>${esc(s)}</span>`)
-          .join("")}</div></article>`,
-    ).join("")}</div>`;
-    return;
-  }
-
-  if (tab === "credentials") {
-    content.innerHTML = `<h2>Continuing to learn.</h2>
-    <p class="intro">Training, partner accreditations and certifications. Credential links are included where supplied.</p>
-    <div class="credentials-grid">${archive.Certificates.map(
-      (c) =>
-        `<article class="credential"><span class="cred-crest" aria-hidden="true">✧</span><span class="folio">${esc(c.date)} / ${esc(c.issuer)}</span><h3>${esc(c.title)}</h3>${link(c.credentialUrl, "View credential")}</article>`,
-    ).join("")}</div>`;
-    return;
-  }
-
-  if (tab === "contact") {
-    content.innerHTML = `<article class="dossier contact">
-      <div class="calling-card-frame">
-        <div class="cc-head">
-          <span class="cc-seal" aria-hidden="true">b.</span>
-          <div>
-            <span class="folio">CALLING CARD</span>
-            <h2>Brejesh<br>Balakrishnan.</h2>
-            <p class="cc-sub">AI Engineer · Agentic AI &amp; Evaluation · Bengaluru, India (IST)</p>
-          </div>
-        </div>
-        <p class="standfirst">${esc(archive.Contact[0].availability)}</p>
-        <a class="email" href="mailto:${esc(archive.Contact[0].email)}">${esc(archive.Contact[0].email)} ${icon("out")}</a>
-        <div class="cc-actions">
-          <a class="download-contact" href="${import.meta.env.BASE_URL}brejesh-balakrishnan.vcf" download="Brejesh-Balakrishnan.vcf">↓ Save calling card</a>
-          <button id="copy-email" class="secondary-action">Copy email address</button>
-          <a class="resume-link secondary-action" href="${import.meta.env.BASE_URL}resume.pdf" target="_blank" rel="noopener">Read my resume ${icon("out")}</a>
-        </div>
-        <p id="copy-status" role="status"></p>
-        <div class="external-links">${archive.SocialLinks.filter(
-          (s) => s.name !== "Email",
-        )
-          .map((s) => link(s.url, s.name))
-          .join("")}</div>
-      </div>
-    </article>`;
-    $("copy-email").onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(archive.Contact[0].email);
-        $("copy-status").textContent = "Email address copied.";
-      } catch {
-        $("copy-status").textContent =
-          "Select the email address above to copy it.";
+    for (let q = 0; q < rows; q++)
+      for (let c = 0; c < cols; c++) {
+        const i = q * (cols + 1) + c, quad = [at[i], at[i + 1], at[i + cols + 2], at[i + cols + 1]];
+        for (const t of Math.random() < 0.5 ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 3], [1, 2, 3]]) {
+          const pts = t.map((k) => quad[k]), mx = (pts[0][0] + pts[1][0] + pts[2][0]) / 3, my = (pts[0][1] + pts[1][1] + pts[2][1]) / 3, d = Math.hypot(mx - x, my - y) + 40;
+          shards.push({ pts: pts.map((p) => [p[0] - mx, p[1] - my]), x: r.left + mx, y: r.top + my, vx: ((mx - x) / d) * 260 + rand(-30, 30), vy: ((my - y) / d) * 200 - rand(20, 160), r: 0, vr: rand(-6, 6), a: rand(0.35, 0.8) });
+        }
       }
-    };
+    wake();
+  }
+  const held = document.activeElement === glass;
+  glass.remove();
+  $("#contact .inner").inert = false;
+  if (held) $("#contact .mail a").focus();
+}
+hooks.air = (c, dt) => {
+  for (let i = shards.length - 1; i >= 0; i--) {
+    const s = shards[i];
+    s.vy += 1900 * dt;
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    s.r += s.vr * dt;
+    c.save();
+    c.translate(s.x, s.y);
+    c.rotate(s.r);
+    c.beginPath();
+    s.pts.forEach((p, k) => (k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
+    c.closePath();
+    c.fillStyle = `rgba(214,240,240,${s.a * (0.45 + 0.4 * Math.abs(Math.cos(s.r * 1.3)))})`;
+    c.fill();
+    c.strokeStyle = "rgba(255,255,255,.9)";
+    c.stroke();
+    c.restore();
+    if (s.y > innerHeight + 60) shards.splice(i, 1);
+  }
+  return shards.length > 0;
+};
+
+/* ---------- games, pasted over the screen ---------- */
+
+const pasted = $<HTMLDialogElement>("#pasted"), box = pasted.querySelector<HTMLElement>(".box")!;
+function openToy(b: HTMLElement) {
+  const bill = b.closest<HTMLElement>("[data-bill]")!;
+  pasted.style.cssText = bill.style.cssText;
+  pasted.setAttribute("aria-label", b.textContent!);
+  box.textContent = "";
+  import("./toys").then((t) => {
+    t.mount(b.dataset.toy as never, box);
+    const h = box.querySelector("h2")!;
+    h.tabIndex = -1;
+    if (pasted.open) h.focus(); // not the close button, or Enter would shut it again
+  }, () => (box.textContent = "The game didn't load. Check your connection and try again."));
+  pasted.showModal();
+  sound.slap();
+  if (!calm) pasted.animate([{ transform: "scale(1.16) rotate(2.4deg)", opacity: 0 }, { transform: "scale(.99) rotate(-.4deg)", opacity: 1, offset: 0.7 }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.2,.9,.3,1)" });
+}
+async function shut() {
+  if (!pasted.open || pasted.dataset.going) return;
+  sound.snap(1);
+  if (!calm) {
+    pasted.dataset.going = "1";
+    await pasted.animate([{ transform: "none" }, { transform: "translate(3vw, 6vh) rotate(5deg)", offset: 0.25, easing: "ease-in" }, { transform: "translate(8vw, 120vh) rotate(24deg)" }], { duration: 520, easing: "ease-out" }).finished.catch(() => {});
+    delete pasted.dataset.going;
+  }
+  pasted.close();
+}
+pasted.querySelector<HTMLElement>(".shut")!.onclick = () => void shut();
+pasted.addEventListener("cancel", (e) => (e.preventDefault(), void shut()));
+pasted.addEventListener("click", (e) => e.target === pasted && void shut());
+
+/* ---------- the pavement ---------- */
+
+const pile = $("#pile") as HTMLCanvasElement, heap = pile.getContext("2d")!;
+let landed = 0;
+function sizePile() {
+  const r = $("#street").getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2);
+  if (Math.round(r.width * k) === pile.width) return;
+  pile.width = Math.round(r.width * k);
+  pile.height = Math.round(pile.clientHeight * k);
+  heap.setTransform(k, 0, 0, k, 0, 0);
+  for (let i = 0; i < Math.min(landed, 70); i++) scrap("#fdfdfb", "#e9e6dd");
+}
+function scrap(tint: string, back: string) {
+  const w = pile.clientWidth, h = pile.clientHeight, spread = Math.min(w * 0.46, 420), t = (Math.random() + Math.random() + Math.random()) / 1.5 - 1;
+  const lift = Math.min(h * 0.62, landed * 1.5) * (1 - t * t) * Math.random();
+  heap.save();
+  heap.translate(w / 2 + t * spread, h - 26 - lift + rand(-8, 8));
+  heap.rotate(rand(-0.7, 0.7));
+  const a = rand(24, 62), b = rand(12, 26), pts = Array.from({ length: 11 }, (_, i) => [Math.cos((i / 11) * 6.28) * a * rand(0.72, 1.05), Math.sin((i / 11) * 6.28) * b * rand(0.7, 1.1)]);
+  const shape = new Path2D(`M${pts.map((p) => p.join(" ")).join("L")}Z`);
+  heap.translate(2, 5);
+  heap.fillStyle = "rgba(16,26,32,.28)";
+  heap.fill(shape);
+  heap.translate(-2, -5);
+  heap.fillStyle = Math.random() < 0.35 ? back : tint;
+  heap.fill(shape);
+  heap.clip(shape);
+  heap.fillStyle = "rgba(30,20,40,.13)";
+  heap.beginPath();
+  heap.moveTo(-a, 2);
+  heap.lineTo(a, rand(-8, 8));
+  heap.lineTo(a, b * 2);
+  heap.lineTo(-a, b * 2);
+  heap.fill();
+  heap.restore();
+}
+hooks.landed = (tint, back) => {
+  landed++;
+  if (landed < 160) scrap(tint, back);
+};
+const broom = $<HTMLButtonElement>("#broom");
+function mess() {
+  const n = tally.strips;
+  $("#mess").textContent = n ? `${plural(n, "rip")} so far. ${plural(opened.size, "sheet")} of ${bills.length} down.` : "Nothing to sweep yet. Suspiciously tidy.";
+  broom.textContent = opened.size ? "Sweep up the mess" : "Pull the whole lot down";
+}
+
+const dog = $("#dog"), pot = $("#pot");
+let naps = 0;
+function stir(ms = 2600) {
+  dog.classList.add("up");
+  clearTimeout(naps);
+  naps = window.setTimeout(() => dog.classList.remove("up"), ms);
+}
+dog.onclick = () => {
+  stir();
+  dog.setAttribute("aria-label", "A street dog, wagging");
+  tell(pot.classList.contains("full") ? "GOOD DOG." : "HE'S THIRSTY, I THINK.");
+};
+pot.onclick = () => {
+  sound.wake();
+  for (let i = 0; i < 5; i++) setTimeout(sound.drip, i * 120);
+  pot.classList.add("full");
+  pot.setAttribute("aria-label", "A full water pot");
+  stir(5200);
+  dog.classList.add("drinks");
+  setTimeout(() => dog.classList.remove("drinks"), 4600);
+  tell("THAT'S ONE. IN COLLEGE HE PUT OUT OVER 200.", 5200);
+};
+
+/* ---------- the honest CV ---------- */
+
+const palette = ["#ff86b8", "#ffd935", "#8bdc6a", "#ff9a45", "#7ed0f2", "#fdfdfb"];
+/** A ragged strip outline, in percentages so it survives any width. */
+const ragged = () => {
+  const n = 14, top = Array.from({ length: n + 1 }, (_, i) => `${((i / n) * 100).toFixed(1)}% ${rand(0, 5).toFixed(1)}px`);
+  const low = Array.from({ length: n + 1 }, (_, i) => `${(100 - (i / n) * 100).toFixed(1)}% calc(100% - ${rand(0, 5).toFixed(1)}px)`);
+  return `polygon(${[...top, ...low].join(",")})`;
+};
+function slip(text: string | Node, cls = "") {
+  const s = document.createElement("span");
+  s.className = `slip ${cls}`;
+  s.style.cssText = `background:${palette[Math.floor(Math.random() * palette.length)]};clip-path:${ragged()};rotate:${rand(-0.9, 0.9).toFixed(2)}deg`;
+  s.append(text);
+  return s;
+}
+function items(title: string, rows: { id: string; text: string }[]) {
+  const h = document.createElement("h3"), u = document.createElement("ul");
+  h.append(slip(title, "head"));
+  for (const r of rows) {
+    const li = document.createElement("li"), a = document.createElement("b");
+    a.textContent = billOf(r.id).name;
+    const s = slip(a);
+    s.append(` ${r.text}`);
+    li.append(s);
+    u.append(li);
+  }
+  return rows.length ? [h, u] : [];
+}
+
+/** Shrinks each half of the name until its strips fit across. */
+function fitName() {
+  for (const w of all("#honest .word")) {
+    w.style.fontSize = "";
+    const wide = [...w.children].reduce((n, s) => n + (s as HTMLElement).offsetWidth, 0);
+    w.style.fontSize = `min(${((5.1 * 0.97 * w.clientWidth) / wide).toFixed(2)}rem, 5.1rem)`;
   }
 }
 
-function worldUnavailable() {
-  document.querySelector(".elsewhere")!.classList.add("unavailable");
-  sound = false;
-  audio.setEnabled(false);
-  $("world").classList.add("lost");
-  $("world").dataset.error =
-    "WebGL is unavailable on this device. Use the island buttons below or open the Field Guide to explore all 15 projects.";
-}
-$("world").addEventListener("webglcontextlost", worldUnavailable, true);
-
-try {
-  world = createWorld(
-    $("world"),
-    [...document.querySelectorAll<HTMLElement>(".place-label")],
-    {
-      visit,
-      flybyStamp(placeIdx) {
-        stampPassport(placeIdx);
-      },
-      message: notice,
-      rideEnd: syncRide,
-      hover: syncHoverUI,
-      sfx(kind) {
-        if (kind === "bloom") audio.playBloom();
-        else if (kind === "train") audio.playTrainWhistle();
-        else if (kind === "pip") audio.playPip();
-        else if (kind === "mail") audio.playMail();
-        else if (kind === "balloon-up") audio.playBalloon(true);
-        else if (kind === "balloon-down") audio.playBalloon(false);
-        else if (kind === "boost") audio.playBoost();
-        else if (kind === "contraption") audio.playContraption();
-        else if (kind === "meteor") audio.playMeteor();
-        else if (kind === "hover") audio.playHover();
-      },
-    },
-  );
-  syncMotion();
-} catch {
-  worldUnavailable();
-}
-
-function followHash() {
-  const hash = location.hash.slice(1);
-  const project = projects.findIndex((p) => p.id === hash);
-  if (project >= 0) {
-    selectedProject = project;
-    openCatalog("projects", project);
-  } else if (
-    [
-      "projects",
-      "labs",
-      "evidence",
-      "passport",
-      "about",
-      "experience",
-      "credentials",
-      "contact",
-    ].includes(hash)
-  )
-    openCatalog(hash);
-  else if (dialog.open) closeCatalog();
-}
-followHash();
-window.addEventListener("hashchange", followHash);
-window.addEventListener(
-  "pagehide",
-  (e) => {
-    if (!e.persisted) {
-      world?.dispose();
-      audio.dispose();
-      clearTimeout(toastTimer);
+function sweep() {
+  if (!opened.size) {
+    tell("RIGHT. STAND BACK.", 4000);
+    scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+    const left = sheets.filter((s) => s.layer === 2 && !s.gone);
+    broom.disabled = true;
+    left.forEach((s, i) => setTimeout(() => (i < 4 ? strike(s) : drop(s)), calm ? 0 : 500 + i * 170));
+    setTimeout(() => (broom.disabled = false), calm ? 100 : 700 + left.length * 170);
+    return;
+  }
+  const honest = $("#honest"), seen = [...opened].map(billOf).sort((a, b) => bills.indexOf(a) - bills.indexOf(b)), found = seen.filter((b) => confessed.has(b.id));
+  const name = document.createElement("h2");
+  name.id = "honest-t";
+  name.tabIndex = -1;
+  name.setAttribute("aria-label", "Brejesh Balakrishnan, the honest CV");
+  for (const word of ["BREJESH", "BALAKRISHNAN"]) {
+    const w = document.createElement("span");
+    w.className = "word";
+    w.setAttribute("aria-hidden", "true");
+    for (const ch of word) {
+      const s = slip(ch, "letter");
+      s.style.rotate = `${rand(-7, 7).toFixed(1)}deg`;
+      s.style.fontStretch = Math.random() < 0.35 ? "125%" : "75%";
+      if (Math.random() < 0.28) (s.style.background = "#1c1230"), (s.style.color = "#fdfdfb");
+      w.append(s);
     }
-  },
-  { once: true },
-);
+    name.append(w, " ");
+  }
+  const lead = document.createElement("p");
+  lead.append(slip("AI engineer. I check whether the rules on AI agents actually hold.", "lead"));
+  const hidden = bills.length - opened.size, unread = opened.size - confessed.size;
+  const rest = document.createElement("p");
+  rest.className = "rest";
+  rest.textContent = [hidden && `${plural(hidden, "sheet is", "sheets are")} still up`, unread > 0 && `${plural(unread, "confession")} still behind ${unread === 1 ? "a poster" : "posters"}`].filter(Boolean).join(", ");
+  rest.textContent = rest.textContent ? `${rest.textContent}. This CV gets longer if you go back.` : "You found everything. That's the whole of me, as far as paper goes.";
+  const damage = document.createElement("p"), acts = document.createElement("p");
+  damage.className = "report";
+  damage.textContent = `Damage: ${plural(tally.strips, "rip")}, the longest ${Math.round(tally.longest / 37.8)} cm. ${tested.size ? `You failed to move ${plural(tested.size, "metal plate")}.` : "You never even tried the metal plates."}`;
+  acts.className = "acts";
+  const button = (t: string, f: () => void) => Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: t, onclick: f });
+  const mail = Object.assign(document.createElement("a"), { className: "btn", href: $<HTMLAnchorElement>("#contact .mail a").href, textContent: "Write to me" });
+  acts.append(mail, button("Take the damage report", () => void takeReport()), button("Paste it all back up", () => (scrollTo(0, 0), location.replace(location.pathname))));
+  honest.replaceChildren(
+    name, lead,
+    ...items("MEASURED", seen.filter((b) => b.plate).map((b) => ({ id: b.id, text: `${b.plate!.of}: ${b.plate!.got}${b.plate!.set ? ` (${b.plate!.set})` : ""}.` }))),
+    ...items("OWNED UP TO", found.map((b) => ({ id: b.id, text: b.wall }))),
+    rest, damage, acts,
+  );
+  honest.hidden = false;
+  fitName();
+  report = makeReport();
+  tell("THERE. THAT'S THE CV I SHOULD HAVE PUT UP.", 8000);
+  heap.clearRect(0, 0, 9999, 9999);
+  landed = 0;
+  sound.rip(40);
+  const from = $("#street").getBoundingClientRect();
+  if (!calm)
+    [...honest.querySelectorAll<HTMLElement>(".slip")].slice(0, 70).forEach((s, i) => {
+      const r = s.getBoundingClientRect(), dx = from.left + from.width / 2 - r.left - r.width / 2 + rand(-160, 160), dy = Math.min(900, from.bottom - r.top - 60);
+      s.animate(
+        [{ transform: `translate(${dx}px, ${dy}px) rotate(${rand(-200, 200)}deg) scale(.5)`, opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: `translate(0, -12px) rotate(${rand(-5, 5)}deg) scale(1.06)`, offset: 0.82 }, { transform: "none" }],
+        { duration: 760, delay: 120 + i * 26, easing: "cubic-bezier(.25,.8,.35,1)", fill: "backwards" },
+      ).finished.then(() => i % 4 === 0 && sound.snap(0.25), () => {});
+    });
+  name.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+  name.focus({ preventScroll: true });
+  mess();
+}
+broom.onclick = sweep;
+
+/** A poster of the damage, to keep or send. Drawn ahead, because phones only allow sharing right after a tap. */
+let report: Promise<File>;
+async function makeReport() {
+  await document.fonts.load("condensed 800 100px Anek").catch(() => {});
+  const c = document.createElement("canvas"), x = c.getContext("2d")!, W = (c.width = 1080), H = (c.height = 1350);
+  x.fillStyle = "#ffd935";
+  x.fillRect(0, 0, W, H);
+  let y = 0;
+  const rows: [string, string?, string?][] = [
+    ["I RIPPED UP"],
+    ["BREJESH'S CV", "#c4161c", "#ffd935"],
+    [plural(tally.strips, "TIME", "TIMES")],
+    [`LONGEST RIP ${Math.round(tally.longest / 37.8)} CM`, "#1f1410", "#ffd935"],
+    [`${confessed.size} OF ${bills.length} CONFESSIONS FOUND`],
+  ];
+  const put = ([t, bg, fg = "#1f1410"]: [string, string?, string?], ink = true) => {
+    x.font = "800 condensed 100px Anek";
+    const size = Math.min(300, (100 * (W - 120 - (bg ? 40 : 0))) / x.measureText(t).width);
+    x.font = `800 condensed ${size}px Anek`;
+    if (!ink) return void (y += size * (bg ? 0.98 : 0.86));
+    if (bg) (x.fillStyle = bg), x.fillRect(60, y, W - 120, size * 0.92);
+    x.fillStyle = fg;
+    x.textAlign = "center";
+    x.fillText(t, W / 2, y + size * 0.77);
+    y += size * (bg ? 0.98 : 0.86);
+  };
+  rows.forEach((r) => put(r, false));
+  y = (H - 130 - y) / 2 + 20;
+  rows.forEach((r) => put(r));
+  x.font = "600 44px Anek";
+  x.fillText("brejesh.is-a.dev", W / 2, H - 62);
+  // Tear the bottom corner off, for the look of it.
+  x.globalCompositeOperation = "destination-out";
+  x.beginPath();
+  x.moveTo(W, H - 210);
+  for (let i = 0; i <= 20; i++) x.lineTo(W - i * 13 + rand(-7, 7), H - 210 + i * 10.5 + rand(-7, 7));
+  x.lineTo(W, H);
+  x.fill();
+  const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/png"));
+  return new File([blob], "damage-report.png", { type: "image/png" });
+}
+async function takeReport() {
+  const file = await report;
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    const why = await navigator.share({ files: [file] }).then(() => "", (e: Error) => e.name);
+    if (!why || why === "AbortError") return; // anything else: hand over the file instead
+  }
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: file.name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ---------- leaf shadows over everything ---------- */
+
+function leaves() {
+  const c = document.createElement("canvas"), x = c.getContext("2d")!, N = 460;
+  c.width = c.height = N;
+  x.fillStyle = "#0c2a33";
+  // Mango leaves: long blades fanning off a few drooping twigs, kept clear of the canvas edge.
+  for (const [tx, ty, ta] of [[430, 40, 2.6], [410, 120, 2.25], [330, 30, 2.1], [250, 40, 2.4], [440, 220, 2.0]]) {
+    let px = tx, py = ty, a = ta;
+    for (let i = 0; i < 7; i++) {
+      px += Math.cos(a) * 21;
+      py += Math.sin(a) * 21;
+      a += rand(-0.1, 0.16);
+      const side = i % 2 ? 1 : -1, len = rand(34, 52), t = a + side * rand(0.4, 0.95), wide = len * 0.17;
+      const ex = px + Math.cos(t) * len * 2, ey = py + Math.sin(t) * len * 2;
+      if (ex < 24 || ey > N - 24 || ex > N - 10 || ey < 10) continue;
+      x.beginPath();
+      x.moveTo(px, py);
+      x.quadraticCurveTo(px + Math.cos(t) * len - Math.sin(t) * wide * 2, py + Math.sin(t) * len + Math.cos(t) * wide * 2, ex, ey);
+      x.quadraticCurveTo(px + Math.cos(t) * len + Math.sin(t) * wide * 2, py + Math.sin(t) * len - Math.cos(t) * wide * 2, px, py);
+      x.fill();
+    }
+  }
+  c.id = "leaves";
+  c.setAttribute("aria-hidden", "true");
+  document.body.append(c);
+}
+
+/* ---------- go ---------- */
+
+function begin() {
+  grain.src = "/grain.webp";
+  setUp();
+  $("#contact .inner").inert = true;
+  glass.onclick = hitGlass;
+  all("[data-toy]").forEach((b) => (b.onclick = () => openToy(b)));
+  const snd = $("#sound"), label = () => {
+    snd.textContent = sound.on ? "Sound on" : "Sound off";
+    snd.setAttribute("aria-pressed", String(sound.on));
+  };
+  label();
+  snd.onclick = () => (sound.toggle(), label());
+  sizePile();
+  addEventListener("resize", () => (sizePile(), fitName()));
+  mess();
+
+  // A link straight to a project opens it.
+  const jump = () => {
+    const id = location.hash.slice(1), s = id && sheets.find((q) => q.id === id && q.layer === 2 && !q.gone);
+    if (!s) return;
+    cellOf(id).scrollIntoView({ block: "center" });
+    setTimeout(() => strike(s), 350);
+  };
+  addEventListener("hashchange", jump);
+  jump();
+
+  let idle = window.setTimeout(() => tally.strips || once("idle", "GOOD. KEEP NOT TOUCHING IT."), 9000);
+  addEventListener("scroll", () => {
+    if (tally.strips || said.has("scroll")) return;
+    clearTimeout(idle);
+    once("scroll", "READING IS FINE. TOUCHING ISN'T.");
+  }, { passive: true });
+  new IntersectionObserver((e) => e[0].isIntersecting && !opened.size && once("street", "YOU GOT TO THE END WITHOUT TOUCHING ANYTHING?", 5000)).observe($("#street"));
+  if (!calm) (window.requestIdleCallback ?? setTimeout)(leaves);
+}
+if (document.documentElement.classList.contains("js")) begin();

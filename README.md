@@ -1,29 +1,41 @@
-# Elsewhere
+# brejesh.is-a.dev
 
-An interactive 3D multi-biome sky world by Brejesh Balakrishnan (AI Engineer at Cloud202). Eight spread-out biomes with bespoke geology, flora, and animated wildlife, a winding three-style inter-island steam railway, a pilotable airship, four celestial sky moods including GLSL Aurora Borealis, five interactive benchmark labs, twelve measured signals, and fifteen real AI and engineering projects (published misses included).
+The portfolio of Brejesh Balakrishnan, AI Engineer. It's a dull CV pasted on a street wall, next to a sign that says PLEASE DO NOT TOUCH. You can tear it. Under every sheet is a poster with the real story, under every poster is a confession painted on the wall, and the measured results are on metal plates that never come off. At the end a broom turns the mess into a second CV, with the misses kept in.
+
+The joke is also the job: polish tears, measurements don't.
 
 ## Run
 
 ```sh
 npm ci
-npm run dev
+npm run dev        # http://localhost:5178
+npm run build      # static files in dist/ for Cloudflare Pages
+npm test           # logic checks, then Playwright in Edge
+npm run measure    # after changing a poster line in src/bills.ts
 ```
 
-Vite serves at http://localhost:5178. Build static assets for Cloudflare Pages with `npm run build`; preview the production build with `npm run preview`.
+Restart `npm run dev` after editing `src/bills.ts` or anything in `scripts/`. They run when the server starts.
 
-## Explore & Play
+## Where things are
 
-- **Orbit, pan & zoom**: Drag to orbit with inertia, `Shift`+drag or right-drag (or arrow keys) to pan across the spread-out world, scroll or pinch to zoom, and press `H` or `Escape` to reset the view.
-- **Step onto any biome**: Click an island or its jewel pin to frame its geology, flora, fauna, and landmark cleanly with a compact bottom-left action capsule (`Projects`, `Try lab`, contraption trigger, `← Map`).
-- **Pilot the airship**: Click **Fly** (or tap the balloon, or press `WASD`) to tour or freely pilot across all biomes, `Space` for burner boost, and `F` to parachute flower seed pods onto islands below.
-- **Four celestial skies**: Switch between **Sunlit**, **Sunset**, **Evening**, and **Aurora** from the bottom-right dock (or press `M`).
-- **Field Guide, Labs & Evidence Ledger**: Open the **Field guide** (or press `Ctrl+K` / `/`) for all 15 projects, 5 progressive-disclosure interactive labs, 12 measured signals, 5 published misses, 6 career stops, 10 credentials, passport stamps, resume PDF, and downloadable vCard.
+| File | What it does |
+|---|---|
+| `src/content/content.json` | The CV text, exported from `content.updated.xlsx` with `npm run generate:content` |
+| `src/bills.ts` | Every poster, plate and confession, and their order on the wall |
+| `scripts/page.ts` | Writes the CV, posters, plates and wall into `index.html` at build time |
+| `scripts/pictures.ts`, `scripts/art.ts` | The drawings: one per poster, plus the dog and the pot |
+| `src/tear.ts` | The paper: tearing, folding, falling |
+| `src/print.ts` | Copies a sheet's HTML onto a canvas so it can be cut |
+| `src/main.ts` | The sign, plates, glass, broom and honest CV |
+| `src/toys.ts`, `src/puzzles.ts` | The four games, and their data and rules |
+| `src/sound.ts` | Synthesised sounds, no audio files |
+| `functions/` | Forwards `/agent-bakeoff` to its own Worker |
 
-## Verification
+## Good to know
 
-```sh
-npm run build
-npm test
-```
-
-Playwright exercises all seven destination islands, diegetic contraptions and flower planting, four sky moods, WASD airship piloting, scenic flight, command palette, decoupled Field Guide reading, progressive-disclosure labs, focus retention, zero em-dash compliance, reduced motion, WebGL fallback, and responsive layouts across desktop, laptop, tablet, and mobile viewports.
+- No runtime dependencies.
+- The text is real HTML. Without JavaScript, or at `/?view=page`, the same words are an ordinary page.
+- Every sheet has a link that tears it open, for example `/#agent-govbench`.
+- To add a project: add it to the workbook, add a bill in `src/bills.ts` and a drawing in `scripts/pictures.ts`, then run `npm run measure`. The logic test fails if a project or a measurement is missing.
+- `print.ts` only copies what the sheets use: flat colours, borders, text, bullets, underlines and SVG paths. New styling on a sheet needs a matching line there, or it will vanish when touched.
+- The typeface is Anek by Ek Type (OFL), subset. The two `wall-` files only hold the stencilled Tamil and Malayalam words.

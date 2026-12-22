@@ -2,74 +2,75 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#9ec9cc" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2f8f8a" />
     <meta name="google-site-verification" content="MsdViG9WlLYX1QhJQIeSDbbJhTyxL6LxbwJcWCdQ-PU" />
-    <meta
-      name="description"
-      content="Brejesh Balakrishnan: AI Engineer working on agent governance, safety and pre-registered evaluations. Explore Elsewhere, an interactive 3D sky observatory holding 15 measured AI projects, live mini-labs and published misses."
-    />
-    <meta
-      name="keywords"
-      content="Brejesh Balakrishnan, AI Engineer, Agentic AI, Agent Safety, LLM Evaluation, Agent Guardrails, MCP, RAG, Amazon Bedrock, Three.js Portfolio"
-    />
-    <meta
-      property="og:title"
-      content="Brejesh Balakrishnan · Elsewhere | AI Engineer &amp; Kinetic Observatory"
-    />
-    <meta
-      property="og:description"
-      content="Pilot an airship across seven floating islands, test agent guardrails and 2.2 ms routers, and inspect 15 measured AI builds (misses included)."
-    />
+    <title>Brejesh Balakrishnan | AI Engineer, Agentic AI and Evaluation</title>
+    <meta name="description" content="AI Engineer working on agent governance, safety and evaluation. This is his CV. Please do not touch it. There is definitely nothing underneath." />
+    <meta property="og:title" content="Brejesh Balakrishnan, AI Engineer" />
+    <meta property="og:description" content="This is my CV. Please do not touch it." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://brejesh.is-a.dev/" />
-    <meta property="og:image" content="https://brejesh.is-a.dev/og.png" />
+    <meta property="og:image" content="https://brejesh.is-a.dev/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="Brejesh Balakrishnan · Elsewhere | AI Engineer"
-    />
-    <meta
-      name="twitter:description"
-      content="Interactive 3D sky observatory with 15 measured AI agent, RAG and evaluation projects."
-    />
     <link rel="canonical" href="https://brejesh.is-a.dev/" />
-    <title>Brejesh Balakrishnan · Elsewhere | AI Engineer, Agentic AI &amp; Evaluation</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script>
+      // The wall, unless the visitor asked to just read. Set before first paint.
+      if (new URLSearchParams(location.search).get("view") !== "page") document.documentElement.classList.add("js");
+    </script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Brejesh Balakrishnan",
-        "jobTitle": "AI Engineer · Agentic AI and Evaluation",
-        "worksFor": {
-          "@type": "Organization",
-          "name": "Cloud202 Limited"
-        },
+        "jobTitle": "AI Engineer",
+        "worksFor": { "@type": "Organization", "name": "Cloud202 Limited" },
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "College of Engineering Guindy, Anna University" },
+        "knowsAbout": ["Agentic AI", "AI agent governance", "LLM evaluation", "Retrieval augmented generation"],
         "url": "https://brejesh.is-a.dev/",
-        "sameAs": [
-          "https://github.com/brej-29",
-          "https://huggingface.co/BrejBala",
-          "https://www.linkedin.com/in/brejesh-balakrishnan-7855051b9/",
-          "https://share.streamlit.io/user/brej-29"
-        ]
+        "sameAs": ["https://github.com/brej-29", "https://huggingface.co/BrejBala", "https://www.linkedin.com/in/brejesh-balakrishnan-7855051b9/"]
       }
     </script>
   </head>
   <body>
-    <div id="app"></div>
-    <noscript>
-      <h1>Brejesh Balakrishnan</h1>
-      <p>
-        AI Engineer at Cloud202. I build AI agents and the evaluations that show
-        whether they hold up.
-      </p>
-      <p>
-        The interactive 3D observatory needs JavaScript.
-        <a href="mailto:brejesh.bala@gmail.com">Email me</a> or
-        <a href="https://github.com/brej-29">explore my work on GitHub</a>.
-      </p>
-    </noscript>
+    <main id="wall">
+      <aside id="notice" class="keep">
+        <p id="say" role="status">PLEASE DO NOT TOUCH</p>
+        <p id="bar">
+          <button id="sound" type="button" aria-pressed="true">Sound on</button>
+          <a href="?view=page">Just read it</a>
+        </p>
+      </aside>
+      <div id="stencils" aria-hidden="true">
+        <p class="stencil">STICK<br />NO<br />BILLS</p>
+        <p class="stencil" lang="ta">விளம்பரம்<br />செய்யாதீர்</p>
+        <p class="stencil" lang="ml">പരസ്യം<br />പതിക്കരുത്</p>
+      </div>
+      <div id="sheets"><!--cells--></div>
+
+      <section id="contact" class="keep" aria-labelledby="contact-t">
+        <h2 id="contact-t">IN CASE OF IDEA<span>BREAK GLASS</span></h2>
+        <div class="case">
+          <div class="inner"><!--contact--></div>
+          <button id="glass" type="button" aria-label="Break the glass to reach the contact details"></button>
+        </div>
+      </section>
+
+      <section id="honest" class="keep" aria-labelledby="honest-t" hidden></section>
+
+      <section id="street" class="keep" aria-label="The pavement">
+        <canvas id="pile" aria-hidden="true"></canvas>
+        <div id="sweep"><button id="broom" class="btn big" type="button">Sweep up the mess</button><p id="mess"></p></div>
+        <button id="pot" type="button" aria-label="Fill the water pot"><!--pot--></button>
+        <button id="dog" type="button" aria-label="A street dog, asleep"><!--dog--></button>
+      </section>
+    </main>
+    <canvas id="air" aria-hidden="true"></canvas>
+    <dialog id="pasted" class="keep"><div class="box"></div><button class="btn shut" type="button">Rip it off</button></dialog>
+    <p id="back"><a href="/">Take me to the version you can rip up</a></p>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
